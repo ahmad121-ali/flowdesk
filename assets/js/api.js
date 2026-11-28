@@ -70,7 +70,7 @@ const FDApi = (() => {
             window.location.href = (isSub ? '../' : '') + 'login.html';
           }
         }
-        const error = new Error(data.message || `Request failed with status ${response.status}`);
+        const error = new Error(data.message || `Server error (${response.status})`);
         error.status = response.status;
         error.errors = data.errors || null;
         throw error;
@@ -78,6 +78,13 @@ const FDApi = (() => {
 
       return data;
     } catch (err) {
+      if (err.name === 'TypeError' && err.message.includes('fetch')) {
+        const backendError = new Error(
+          `Cannot connect to Laravel API at ${CONFIG.baseUrl}. Please start your Laravel server with 'php artisan serve' and verify CORS settings.`
+        );
+        console.error(`[FDApi] Connection error at ${endpoint}:`, backendError);
+        throw backendError;
+      }
       console.error(`[FDApi] ${endpoint} failed:`, err);
       throw err;
     }
