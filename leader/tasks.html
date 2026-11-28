@@ -91,7 +91,7 @@
                   AR
                 </div>
                 <span class="fd-topbar-profile-name" data-fd-user-name
-                  >Alex Rivera</span
+                  ><span data-fd-user-name>Leader</span></span
                 >
                 <i
                   class="bi bi-chevron-down"
@@ -113,13 +113,13 @@
                     "
                     data-fd-user-name
                   >
-                    Alex Rivera
+                    <span data-fd-user-name>Leader</span>
                   </div>
                   <div
                     style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
                     data-fd-user-email
                   >
-                    alex.rivera@student.edu
+                    <span data-fd-user-email>email@university.edu</span>
                   </div>
                 </div>
                 <a class="fd-dropdown-item" href="../shared/settings.html"
@@ -284,8 +284,8 @@
                     onchange="applyFilters()"
                   >
                     <option value="">All Assignees</option>
-                    <option value="u2">Alex Rivera (Leader)</option>
-                    <option value="u5">Casey Thompson</option>
+                    <option value="u2"><span data-fd-user-name>Leader</span> (Leader)</option>
+                    <option value="u5"><span data-fd-user-name>Member</span></option>
                     <option value="u6">Riley Patel</option>
                     <option value="u7">Taylor Brooks</option>
                   </select>
@@ -389,13 +389,13 @@
                     class="fd-dropdown-item"
                     href="javascript:void(0)"
                     onclick="bulkAssign('u2')"
-                    >Alex Rivera</a
+                    ><span data-fd-user-name>Leader</span></a
                   >
                   <a
                     class="fd-dropdown-item"
                     href="javascript:void(0)"
                     onclick="bulkAssign('u5')"
-                    >Casey Thompson</a
+                    ><span data-fd-user-name>Member</span></a
                   >
                   <a
                     class="fd-dropdown-item"
@@ -531,8 +531,8 @@
                   >Assignee <span style="color: var(--fd-error)">*</span></label
                 >
                 <select class="fd-select" id="task-assignee" required>
-                  <option value="u2">Alex Rivera (Leader)</option>
-                  <option value="u5">Casey Thompson (Member)</option>
+                  <option value="u2"><span data-fd-user-name>Leader</span> (Leader)</option>
+                  <option value="u5"><span data-fd-user-name>Member</span> (Member)</option>
                   <option value="u6">Riley Patel (Member)</option>
                   <option value="u7">Taylor Brooks (Member)</option>
                 </select>
@@ -628,8 +628,8 @@
               <div class="col-md-6">
                 <label class="fd-label">Assignee</label>
                 <select class="fd-select" id="edit-task-assignee">
-                  <option value="u2">Alex Rivera (Leader)</option>
-                  <option value="u5">Casey Thompson (Member)</option>
+                  <option value="u2"><span data-fd-user-name>Leader</span> (Leader)</option>
+                  <option value="u5"><span data-fd-user-name>Member</span> (Member)</option>
                   <option value="u6">Riley Patel (Member)</option>
                   <option value="u7">Taylor Brooks (Member)</option>
                 </select>

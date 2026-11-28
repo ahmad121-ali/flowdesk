@@ -92,7 +92,7 @@
                   AR
                 </div>
                 <span class="fd-topbar-profile-name" data-fd-user-name
-                  >Alex Rivera</span
+                  ><span data-fd-user-name>Leader</span></span
                 >
                 <i
                   class="bi bi-chevron-down"
@@ -114,13 +114,13 @@
                     "
                     data-fd-user-name
                   >
-                    Alex Rivera
+                    <span data-fd-user-name>Leader</span>
                   </div>
                   <div
                     style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
                     data-fd-user-email
                   >
-                    alex.rivera@student.edu
+                    <span data-fd-user-email>email@university.edu</span>
                   </div>
                 </div>
                 <a class="fd-dropdown-item" href="../shared/settings.html"
@@ -204,7 +204,7 @@
                   <i class="bi bi-folder2"></i>
                 </div>
               </div>
-              <div class="fd-stat-value" id="stat-projects-count">2</div>
+              <div class="fd-stat-value" id="stat-projects-count">0</div>
               <div
                 class="fd-stat-trend"
                 style="color: var(--fd-text-tertiary); font-size: 0.75rem"
@@ -225,7 +225,7 @@
                   <i class="bi bi-people"></i>
                 </div>
               </div>
-              <div class="fd-stat-value" id="stat-members-count">4</div>
+              <div class="fd-stat-value" id="stat-members-count">0</div>
               <div class="fd-stat-trend up">
                 <i class="bi bi-check-circle-fill"></i>
                 <span>Alpha Squad (4/5 capacity)</span>
@@ -238,7 +238,7 @@
                   <i class="bi bi-list-task"></i>
                 </div>
               </div>
-              <div class="fd-stat-value" id="stat-open-tasks">5</div>
+              <div class="fd-stat-value" id="stat-open-tasks">0</div>
               <div
                 class="fd-stat-trend"
                 style="color: var(--fd-text-secondary)"
@@ -575,7 +575,7 @@
                           color: var(--fd-text-tertiary);
                         "
                       >
-                        Submitted: Oct 18, 2024 · Reviewer: Dr. Sarah Mitchell
+                        Submitted: Oct 18, 2024 · Reviewer: <span data-fd-user-name>Faculty Supervisor</span>
                       </div>
                     </div>
                     <span class="fd-badge fd-badge-warning">Pending</span>
@@ -804,8 +804,8 @@
                   >Assignee <span style="color: var(--fd-error)">*</span></label
                 >
                 <select class="fd-select" id="task-assignee" required>
-                  <option value="u2">Alex Rivera (Leader)</option>
-                  <option value="u5">Casey Thompson (Member)</option>
+                  <option value="u2"><span data-fd-user-name>Leader</span> (Leader)</option>
+                  <option value="u5"><span data-fd-user-name>Member</span> (Member)</option>
                   <option value="u6">Riley Patel (Member)</option>
                   <option value="u7">Taylor Brooks (Member)</option>
                 </select>
