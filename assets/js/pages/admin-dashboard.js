@@ -1,4 +1,4 @@
-"teacher" !== FDState.getCurrentUser().role && FDState.switchUser("u1");
+
 let statusChartInstance = null,
   submissionsChartInstance = null;
 function renderDashboardStats() {

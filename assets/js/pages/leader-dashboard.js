@@ -259,7 +259,7 @@ function handleCreateTask(e) {
     renderRecentActivity());
 }
 document.addEventListener("DOMContentLoaded", () => {
-  "u2" !== FDState.getCurrentUser().id && FDState.switchUser("u2");
+  
   const e = new Date(),
     t = document.getElementById("current-date-text");
   (t &&

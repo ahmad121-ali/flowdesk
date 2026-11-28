@@ -1,4 +1,4 @@
-"teacher" !== FDState.getCurrentUser().role && FDState.switchUser("u1");
+
 let activeDrawerUserId = null;
 function renderUserStats() {
   const e = FDState.getUsers();

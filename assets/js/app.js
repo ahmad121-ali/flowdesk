@@ -375,7 +375,20 @@ function animateCounters() {
         (this._callback = null));
     },
   }),
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
+    // Route guard: check authentication on internal pages
+    const path = window.location.pathname;
+    const isPublicPage = path.endsWith('login.html') || path.endsWith('register.html') || path.endsWith('index.html') || path.endsWith('about.html') || path.endsWith('features.html') || path.endsWith('how-it-works.html');
+    if (!isPublicPage && typeof FDApi !== "undefined" && !FDApi.isAuthenticated()) {
+      const isSub = path.includes('/admin/') || path.includes('/leader/') || path.includes('/member/') || path.includes('/shared/');
+      window.location.href = (isSub ? '../' : '') + 'login.html';
+      return;
+    }
+
+    if (typeof FDState !== "undefined" && FDState.syncFromBackend) {
+      await FDState.syncFromBackend();
+    }
+
     (initTheme(),
       initSidebar(),
       initProfileDropdown(),

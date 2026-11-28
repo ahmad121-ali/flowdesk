@@ -1,4 +1,4 @@
-"teacher" !== FDState.getCurrentUser().role && FDState.switchUser("u1");
+
 let currentProjectTab = "all",
   currentDrawerProjectId = null;
 function populateFilterOptions() {

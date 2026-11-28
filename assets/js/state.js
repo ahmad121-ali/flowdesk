@@ -464,6 +464,25 @@ const FDState = (() => {
     },
     userName: (id) => state.users.find((u) => u.id === id || String(u.id) === String(id))?.name || "Unknown",
     userAvatar: (id) => state.users.find((u) => u.id === id || String(u.id) === String(id))?.avatar || "??",
+    // Asynchronously synchronize all entities from Laravel API
+    async syncFromBackend() {
+      if (typeof FDApi === "undefined" || !FDApi.isAuthenticated()) return;
+      try {
+        const [projects, tasks, teams, users] = await Promise.all([
+          FDApi.projects.getAll().catch(() => []),
+          FDApi.tasks.getAll().catch(() => []),
+          FDApi.teams.getAll().catch(() => []),
+          FDApi.users.getAll().catch(() => []),
+        ]);
+        if (Array.isArray(projects)) state.projects = projects;
+        if (Array.isArray(tasks)) state.tasks = tasks;
+        if (Array.isArray(teams)) state.teams = teams;
+        if (Array.isArray(users) && users.length) state.users = users;
+        save(state);
+      } catch (err) {
+        console.warn("[FDState] Backend sync error:", err);
+      }
+    },
     getStats() {
       const p = state.projects;
       const t = state.tasks;

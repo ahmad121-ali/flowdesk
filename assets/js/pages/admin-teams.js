@@ -199,7 +199,7 @@ function handleCreateTeamSubmit(e) {
     renderTeamsGrid(),
     populateAssignmentModals());
 }
-("teacher" !== FDState.getCurrentUser().role && FDState.switchUser("u1"),
+(,
   document.addEventListener("DOMContentLoaded", () => {
     (renderTeamStats(), renderTeamsGrid(), populateAssignmentModals());
   }));

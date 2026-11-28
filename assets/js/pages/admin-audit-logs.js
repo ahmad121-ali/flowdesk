@@ -38,5 +38,5 @@ function exportAuditCSV() {
   ),
     FDToast.success("Exported", "Audit log CSV downloaded."));
 }
-("teacher" !== FDState.getCurrentUser().role && FDState.switchUser("u1"),
+(,
   document.addEventListener("DOMContentLoaded", renderAuditLogs));

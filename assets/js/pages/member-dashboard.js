@@ -37,6 +37,6 @@ function toggleTaskDone(e) {
     renderMemberDashboard());
 }
 document.addEventListener("DOMContentLoaded", () => {
-  ("member" !== FDState.getCurrentUser().role && FDState.switchUser("u5"),
+  (
     renderMemberDashboard());
 });

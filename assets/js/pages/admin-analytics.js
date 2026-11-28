@@ -1,4 +1,4 @@
-"teacher" !== FDState.getCurrentUser().role && FDState.switchUser("u1");
+
 let chartDist = null,
   chartTimeline = null,
   chartDecisions = null,
