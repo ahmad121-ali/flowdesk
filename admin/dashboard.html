@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Dashboard — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="../assets/css/responsive-enhancements.css" />
+  </head>
+  <body>
+    <div id="fd-sidebar-overlay" class="fd-sidebar-overlay"></div>
+    <div class="fd-app-shell">
+      <aside id="fd-sidebar" class="fd-sidebar">
+        <div class="fd-sidebar-brand">
+          <div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-sidebar-brand-text">FlowDesk</span>
+        </div>
+        <nav id="fd-sidebar-nav" class="fd-sidebar-nav"></nav>
+        <div class="fd-sidebar-footer">
+          <div class="fd-sidebar-user">
+            <div
+              class="fd-avatar fd-avatar-sm"
+              data-fd-user-avatar
+              style="background: var(--fd-grad-primary)"
+            >
+              U
+            </div>
+            <div class="fd-sidebar-user-info">
+              <div class="fd-sidebar-user-name" data-fd-user-name>
+                Loading...
+              </div>
+              <div class="fd-sidebar-user-role" data-fd-user-role>Role</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="fd-main">
+        <header class="fd-topbar">
+          <button class="fd-topbar-toggle" data-fd-sidebar-toggle>
+            <i class="bi bi-list"></i>
+          </button>
+          <div id="fd-breadcrumb" class="fd-breadcrumb"></div>
+          <div class="fd-topbar-search" data-fd-search-open>
+            <i class="bi bi-search"></i> <span>Search...</span>
+            <kbd>Ctrl+K</kbd>
+          </div>
+          <div class="fd-topbar-actions">
+            <button
+              class="fd-topbar-create"
+              data-fd-open-modal="modal-create-project"
+            >
+              <i class="bi bi-plus-lg"></i> <span>Create</span>
+            </button>
+            <button
+              class="fd-topbar-btn"
+              onclick="location.href = '../shared/notifications.html'"
+              style="position: relative"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="fd-notif-dot fd-notif-count"></span>
+            </button>
+            <button class="fd-theme-toggle fd-topbar-btn">
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="fd-dropdown">
+              <button
+                class="fd-topbar-profile"
+                data-fd-dropdown-toggle="profile-menu"
+              >
+                <div
+                  class="fd-avatar fd-avatar-sm fd-topbar-avatar"
+                  style="background: var(--fd-grad-primary)"
+                >
+                  U
+                </div>
+                <span class="fd-topbar-profile-name" data-fd-user-name
+                  >User</span
+                >
+                <i
+                  class="bi bi-chevron-down"
+                  style="font-size: 0.7rem; color: var(--fd-text-tertiary)"
+                ></i>
+              </button>
+              <div id="profile-menu" class="fd-dropdown-menu">
+                <div
+                  style="
+                    padding: 0.75rem 0.875rem;
+                    border-bottom: 1px solid var(--fd-border);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 0.875rem;
+                      font-weight: 600;
+                      color: var(--fd-text-primary);
+                    "
+                    data-fd-user-name
+                  >
+                    User Name
+                  </div>
+                  <div
+                    style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                    data-fd-user-email
+                  >
+                    email@example.com
+                  </div>
+                </div>
+                <a class="fd-dropdown-item" href="../shared/settings.html"
+                  ><i class="bi bi-gear"></i> Settings</a
+                >
+                <a class="fd-dropdown-item" href="../shared/my-progress.html"
+                  ><i class="bi bi-graph-up"></i> My Progress</a
+                >
+                <div class="fd-dropdown-divider"></div>
+                <div class="fd-dropdown-item" data-fd-reset-demo>
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Demo Data
+                </div>
+                <div class="fd-dropdown-divider"></div>
+                <a class="fd-dropdown-item danger" href="../login.html"
+                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
+                >
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="fd-page">
+          <div
+            class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+          >
+            <div class="fd-demo-banner">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span
+                >Demo Mode — Admin / Teacher Workspace (Simulated academic
+                control panel)</span
+              >
+            </div>
+            <div class="fd-role-switcher m-0">
+              <span
+                class="d-flex align-items-center gap-1"
+                style="
+                  font-size: 0.8rem;
+                  font-weight: 600;
+                  color: var(--fd-text-secondary);
+                "
+                ><i class="bi bi-arrow-left-right"></i> Switch View: </span
+              ><button class="fd-role-btn active" data-user-id="u1">
+                <i class="bi bi-mortarboard"></i> Teacher (Dr. Mitchell)
+              </button>
+              <button class="fd-role-btn" data-user-id="u2">
+                <i class="bi bi-star"></i> Leader (Alex Rivera)
+              </button>
+              <button class="fd-role-btn" data-user-id="u5">
+                <i class="bi bi-person"></i> Member (Casey Thompson)
+              </button>
+            </div>
+          </div>
+          <div
+            class="fd-page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+          >
+            <div>
+              <h1 class="fd-page-title">
+                <i class="bi bi-grid-1x2-fill"></i> Admin Overview
+              </h1>
+              <p class="fd-page-subtitle">
+                Welcome back, Dr. Mitchell. Track team performance, proposal
+                workflows, and semester deliverables.
+              </p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn-fd-secondary" onclick="exportOverviewCSV()">
+                <i class="bi bi-download"></i> Export Data
+              </button>
+              <a href="../admin/approvals.html" class="btn-fd-primary"
+                ><i class="bi bi-clipboard-check"></i> Approval Queue
+                <span
+                  class="badge rounded-pill bg-white text-dark ms-1"
+                  id="top-pending-badge"
+                  >1</span
+                ></a
+              >
+            </div>
+          </div>
+          <div class="row g-3 mb-4" id="stats-container">
+            <div class="col-xl-2 col-md-4 col-sm-6">
+              <div class="fd-stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon primary">
+                    <i class="bi bi-people"></i>
+                  </div>
+                  <span class="fd-stat-trend up"
+                    ><i class="bi bi-arrow-up-short"></i> Active</span
+                  >
+                </div>
+                <div class="fd-stat-value" id="stat-total-users">10</div>
+                <div class="fd-stat-label">Total Users</div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+              <div class="fd-stat-card success">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon success">
+                    <i class="bi bi-folder2-open"></i>
+                  </div>
+                  <span class="fd-badge fd-badge-success no-dot">Running</span>
+                </div>
+                <div class="fd-stat-value" id="stat-active-projects">4</div>
+                <div class="fd-stat-label">Active Projects</div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+              <a
+                href="../admin/approvals.html"
+                style="text-decoration: none; display: block"
+                ><div
+                  class="fd-stat-card warning"
+                  style="cursor: pointer"
+                  title="Click to view approvals"
+                >
+                  <div
+                    class="d-flex align-items-center justify-content-between"
+                  >
+                    <div class="fd-stat-icon warning">
+                      <i class="bi bi-clock-history"></i>
+                    </div>
+                    <span class="fd-badge fd-badge-warning">Review</span>
+                  </div>
+                  <div
+                    class="fd-stat-value text-warning-fd"
+                    id="stat-pending-proposals"
+                  >
+                    1
+                  </div>
+                  <div class="fd-stat-label">Pending Proposals</div>
+                </div></a
+              >
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+              <div class="fd-stat-card success">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon success">
+                    <i class="bi bi-check-circle"></i>
+                  </div>
+                  <span class="fd-stat-trend up"
+                    ><i class="bi bi-shield-check"></i> Passed</span
+                  >
+                </div>
+                <div class="fd-stat-value" id="stat-approved-projects">3</div>
+                <div class="fd-stat-label">Approved Projects</div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+              <div class="fd-stat-card danger">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon danger">
+                    <i class="bi bi-x-circle"></i>
+                  </div>
+                  <span class="fd-badge fd-badge-danger no-dot">Declined</span>
+                </div>
+                <div class="fd-stat-value" id="stat-rejected-proposals">1</div>
+                <div class="fd-stat-label">Rejected Proposals</div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+              <div class="fd-stat-card danger">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                  </div>
+                  <span class="fd-stat-trend down"
+                    ><i class="bi bi-clock"></i> Action</span
+                  >
+                </div>
+                <div
+                  class="fd-stat-value text-danger-fd"
+                  id="stat-overdue-tasks"
+                >
+                  0
+                </div>
+                <div class="fd-stat-label">Overdue Tasks</div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-card p-3 mb-4">
+            <div
+              class="d-flex flex-wrap align-items-center justify-content-between gap-3"
+            >
+              <div class="d-flex align-items-center gap-2">
+                <span class="fd-badge fd-badge-primary"
+                  ><i class="bi bi-lightning-charge-fill"></i> Fast Access</span
+                >
+                <span
+                  style="
+                    font-size: 0.875rem;
+                    font-weight: 600;
+                    color: var(--fd-text-primary);
+                  "
+                  >Teacher Operations:</span
+                >
+              </div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <a
+                  href="../admin/approvals.html"
+                  class="btn-fd-secondary btn-sm"
+                  ><i class="bi bi-clipboard-check text-warning"></i> Review
+                  Approvals </a
+                ><a href="../admin/users.html" class="btn-fd-secondary btn-sm"
+                  ><i class="bi bi-people text-primary"></i> Manage Users </a
+                ><a
+                  href="../admin/analytics.html"
+                  class="btn-fd-secondary btn-sm"
+                  ><i class="bi bi-bar-chart text-success"></i> View Analytics </a
+                ><button
+                  class="btn-fd-secondary btn-sm"
+                  onclick="exportOverviewCSV()"
+                >
+                  <i class="bi bi-file-earmark-spreadsheet text-info"></i>
+                  Export Data
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="fd-card p-4 h-100">
+                    <div class="fd-section-header">
+                      <div class="fd-section-title">
+                        <i class="bi bi-pie-chart-fill"></i> Project Status
+                        Distribution
+                      </div>
+                      <span
+                        class="fd-badge fd-badge-muted"
+                        id="total-projects-badge"
+                        >6 Projects</span
+                      >
+                    </div>
+                    <div class="fd-chart-container" style="height: 240px">
+                      <canvas id="chart-project-status"></canvas>
+                    </div>
+                    <div
+                      class="d-flex justify-content-around text-center pt-3 border-top mt-2"
+                      id="chart-legend-counts"
+                    >
+                      <div>
+                        <div
+                          style="
+                            font-size: 0.75rem;
+                            color: var(--fd-text-tertiary);
+                          "
+                        >
+                          Approved
+                        </div>
+                        <div
+                          style="font-weight: 700; color: var(--fd-success)"
+                          id="legend-approved"
+                        >
+                          3
+                        </div>
+                      </div>
+                      <div>
+                        <div
+                          style="
+                            font-size: 0.75rem;
+                            color: var(--fd-text-tertiary);
+                          "
+                        >
+                          Pending
+                        </div>
+                        <div
+                          style="font-weight: 700; color: var(--fd-warning)"
+                          id="legend-pending"
+                        >
+                          1
+                        </div>
+                      </div>
+                      <div>
+                        <div
+                          style="
+                            font-size: 0.75rem;
+                            color: var(--fd-text-tertiary);
+                          "
+                        >
+                          Revision
+                        </div>
+                        <div
+                          style="font-weight: 700; color: var(--fd-violet)"
+                          id="legend-revision"
+                        >
+                          1
+                        </div>
+                      </div>
+                      <div>
+                        <div
+                          style="
+                            font-size: 0.75rem;
+                            color: var(--fd-text-tertiary);
+                          "
+                        >
+                          Rejected
+                        </div>
+                        <div
+                          style="font-weight: 700; color: var(--fd-error)"
+                          id="legend-rejected"
+                        >
+                          1
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="fd-card p-4 h-100">
+                    <div class="fd-section-header">
+                      <div class="fd-section-title">
+                        <i class="bi bi-bar-chart-steps"></i> Weekly Submissions
+                      </div>
+                      <span class="fd-badge fd-badge-info">Last 6 Weeks</span>
+                    </div>
+                    <div class="fd-chart-container" style="height: 240px">
+                      <canvas id="chart-weekly-submissions"></canvas>
+                    </div>
+                    <div
+                      class="d-flex align-items-center justify-content-between pt-3 border-top mt-2"
+                      style="
+                        font-size: 0.75rem;
+                        color: var(--fd-text-secondary);
+                      "
+                    >
+                      <span
+                        ><i
+                          class="bi bi-circle-fill text-primary"
+                          style="font-size: 0.5rem"
+                        ></i>
+                        Proposals & Tasks submitted</span
+                      >
+                      <span style="font-weight: 600" class="text-success"
+                        ><i class="bi bi-graph-up"></i> +24% velocity</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="d-flex flex-column gap-4">
+                <div class="fd-card p-4">
+                  <div class="fd-section-header">
+                    <div class="fd-section-title">
+                      <i class="bi bi-hourglass-split"></i> Pending Approvals
+                    </div>
+                    <a
+                      href="../admin/approvals.html"
+                      class="btn-fd-ghost btn-sm"
+                      >View All</a
+                    >
+                  </div>
+                  <div id="pending-queue-list"></div>
+                </div>
+                <div class="fd-card p-4">
+                  <div class="fd-section-header">
+                    <div class="fd-section-title">
+                      <i class="bi bi-clock-history"></i> Recent Activity
+                    </div>
+                    <a
+                      href="../shared/activity-feed.html"
+                      class="btn-fd-ghost btn-sm"
+                      >Full Feed</a
+                    >
+                  </div>
+                  <div id="recent-activity-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-table-container mb-4">
+            <div
+              class="p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3"
+            >
+              <div class="fd-section-title m-0">
+                <i class="bi bi-diagram-3-fill"></i> Team Progress & Cohort
+                Status
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-muted" style="font-size: 0.8rem"
+                  >4 Active Teams</span
+                >
+                <a href="../admin/teams.html" class="btn-fd-secondary btn-sm"
+                  ><i class="bi bi-gear"></i> Manage Teams</a
+                >
+              </div>
+            </div>
+            <div class="fd-table-wrapper">
+              <table class="fd-table">
+                <thead>
+                  <tr>
+                    <th>Team</th>
+                    <th>Leader</th>
+                    <th>Members</th>
+                    <th>Active Project</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="teams-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="fd-search-overlay" class="fd-search-overlay">
+      <div class="fd-search-box">
+        <div class="fd-search-input-row">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            id="fd-search-input"
+            placeholder="Search projects, tasks, people..."
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="fd-search-results" class="fd-search-results"></div>
+        <div class="fd-search-footer">
+          <span><span class="fd-search-shortcut">↑↓</span> Navigate</span>
+          <span><span class="fd-search-shortcut">↵</span> Open</span>
+          <span><span class="fd-search-shortcut">Esc</span> Close</span>
+        </div>
+      </div>
+    </div>
+    <div id="fd-confirm-overlay" class="fd-confirm-overlay"></div>
+    <div id="fd-toast-container"></div>
+    <div id="modal-create-project" class="fd-modal-overlay">
+      <div class="fd-modal fd-modal-lg">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-folder-plus"></i> Create Academic Project
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-create-project"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <form
+          id="form-create-project"
+          onsubmit="handleQuickCreateProject(event)"
+        >
+          <div class="fd-modal-body">
+            <div class="fd-form-group">
+              <label class="fd-label"
+                >Project Title <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="fd-input"
+                id="new-proj-title"
+                placeholder="e.g. Campus Navigation & Booking App"
+                required
+              />
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label"
+                    >Category <span class="text-danger">*</span></label
+                  >
+                  <select class="fd-select" id="new-proj-category" required>
+                    <option value="Web Development">Web Development</option>
+                    <option value="Artificial Intelligence">
+                      Artificial Intelligence
+                    </option>
+                    <option value="Information Systems">
+                      Information Systems
+                    </option>
+                    <option value="Blockchain">Blockchain</option>
+                    <option value="Mobile Web">Mobile Web</option>
+                    <option value="Education Technology">
+                      Education Technology
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label"
+                    >Assign Team Leader
+                    <span class="text-danger">*</span></label
+                  >
+                  <select
+                    class="fd-select"
+                    id="new-proj-leader"
+                    required
+                  ></select>
+                </div>
+              </div>
+            </div>
+            <div class="fd-form-group">
+              <label class="fd-label"
+                >Description <span class="text-danger">*</span></label
+              >
+              <textarea
+                class="fd-input"
+                id="new-proj-desc"
+                rows="3"
+                placeholder="Provide problem statement, scope, and target outcomes..."
+                required
+              ></textarea>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label">Technologies (comma separated)</label>
+                  <input
+                    type="text"
+                    class="fd-input"
+                    id="new-proj-tech"
+                    placeholder="e.g. React, Node.js, PostgreSQL"
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label"
+                    >Due Date <span class="text-danger">*</span></label
+                  >
+                  <input
+                    type="date"
+                    class="fd-input"
+                    id="new-proj-due"
+                    value="2025-02-28"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-create-project"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">
+              <i class="bi bi-plus-circle"></i> Create Project
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="../assets/js/mock-data.js"></script>
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/forms.js"></script>
+    <script src="../assets/js/pages/admin-dashboard.js"></script>
+  </body>
+</html>

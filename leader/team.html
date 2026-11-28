@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>My Team — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="../assets/css/responsive-enhancements.css" />
+  </head>
+  <body>
+    <div id="fd-sidebar-overlay" class="fd-sidebar-overlay"></div>
+    <div class="fd-app-shell">
+      <aside id="fd-sidebar" class="fd-sidebar">
+        <div class="fd-sidebar-brand">
+          <div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-sidebar-brand-text">FlowDesk</span>
+        </div>
+        <nav id="fd-sidebar-nav" class="fd-sidebar-nav"></nav>
+        <div class="fd-sidebar-footer">
+          <div class="fd-sidebar-user">
+            <div
+              class="fd-avatar fd-avatar-sm"
+              data-fd-user-avatar
+              style="background: var(--fd-grad-primary)"
+            >
+              U
+            </div>
+            <div class="fd-sidebar-user-info">
+              <div class="fd-sidebar-user-name" data-fd-user-name>
+                Loading...
+              </div>
+              <div class="fd-sidebar-user-role" data-fd-user-role>Role</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="fd-main">
+        <header class="fd-topbar">
+          <button
+            class="fd-topbar-toggle"
+            data-fd-sidebar-toggle
+            aria-label="Toggle sidebar"
+          >
+            <i class="bi bi-list"></i>
+          </button>
+          <div id="fd-breadcrumb" class="fd-breadcrumb"></div>
+          <div class="fd-topbar-search" data-fd-search-open>
+            <i class="bi bi-search"></i> <span>Search...</span>
+            <kbd>Ctrl+K</kbd>
+          </div>
+          <div class="fd-topbar-actions">
+            <button
+              class="fd-topbar-create"
+              data-fd-open-modal="modal-invite-member"
+            >
+              <i class="bi bi-person-plus-fill"></i> <span>Invite Member</span>
+            </button>
+            <button
+              class="fd-topbar-btn"
+              onclick="location.href = '../shared/notifications.html'"
+              style="position: relative"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="fd-notif-dot fd-notif-count"></span>
+            </button>
+            <button class="fd-theme-toggle fd-topbar-btn">
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="fd-dropdown">
+              <button
+                class="fd-topbar-profile"
+                data-fd-dropdown-toggle="profile-menu"
+              >
+                <div
+                  class="fd-avatar fd-avatar-sm fd-topbar-avatar"
+                  style="background: var(--fd-grad-primary)"
+                >
+                  AR
+                </div>
+                <span class="fd-topbar-profile-name" data-fd-user-name
+                  >Alex Rivera</span
+                >
+                <i
+                  class="bi bi-chevron-down"
+                  style="font-size: 0.7rem; color: var(--fd-text-tertiary)"
+                ></i>
+              </button>
+              <div id="profile-menu" class="fd-dropdown-menu">
+                <div
+                  style="
+                    padding: 0.75rem 0.875rem;
+                    border-bottom: 1px solid var(--fd-border);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 0.875rem;
+                      font-weight: 600;
+                      color: var(--fd-text-primary);
+                    "
+                    data-fd-user-name
+                  >
+                    Alex Rivera
+                  </div>
+                  <div
+                    style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                    data-fd-user-email
+                  >
+                    alex.rivera@student.edu
+                  </div>
+                </div>
+                <a class="fd-dropdown-item" href="../shared/settings.html"
+                  ><i class="bi bi-gear"></i> Settings</a
+                >
+                <a class="fd-dropdown-item" href="../shared/my-progress.html"
+                  ><i class="bi bi-graph-up"></i> My Progress</a
+                >
+                <div class="fd-dropdown-divider"></div>
+                <div class="fd-dropdown-item" data-fd-reset-demo>
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Demo Data
+                </div>
+                <div class="fd-dropdown-divider"></div>
+                <a class="fd-dropdown-item danger" href="../login.html"
+                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
+                >
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="fd-page">
+          <div class="fd-demo-banner">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div style="flex: 1">
+              <strong>Demonstration Mode:</strong> Managing members of
+              <strong>Alpha Squad</strong>. Member additions, transfers, and
+              removals will update the active session memory.
+            </div>
+            <span class="fd-badge fd-badge-muted no-dot">Live Demo</span>
+          </div>
+          <div
+            class="card mb-4"
+            style="
+              background: var(--fd-bg-card);
+              border: 1px solid var(--fd-border);
+              border-radius: var(--fd-radius-md);
+              box-shadow: var(--fd-shadow-card);
+              overflow: hidden;
+            "
+          >
+            <div style="height: 6px; background: var(--fd-grad-primary)"></div>
+            <div class="p-4">
+              <div
+                class="d-flex flex-wrap align-items-center justify-content-between gap-3"
+              >
+                <div class="d-flex align-items-center gap-3">
+                  <div
+                    style="
+                      width: 58px;
+                      height: 58px;
+                      border-radius: var(--fd-radius);
+                      background: var(--fd-grad-primary);
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      color: #fff;
+                      font-size: 1.6rem;
+                      font-weight: 800;
+                      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+                    "
+                  >
+                    <i class="bi bi-diagram-3-fill"></i>
+                  </div>
+                  <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <h2
+                        class="mb-0 fw-bold"
+                        style="font-size: 1.5rem; color: var(--fd-text-primary)"
+                      >
+                        Alpha Squad
+                      </h2>
+                      <span class="fd-badge fd-badge-success">Active Team</span>
+                    </div>
+                    <div
+                      style="
+                        font-size: 0.875rem;
+                        color: var(--fd-text-secondary);
+                      "
+                    >
+                      Project:
+                      <strong style="color: var(--fd-text-primary)"
+                        >FlowDesk Web Application</strong
+                      >
+                      · Leader:
+                      <strong style="color: var(--fd-text-primary)"
+                        >Alex Rivera</strong
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                  <div
+                    class="p-2 px-3 d-flex align-items-center gap-2"
+                    style="
+                      background: var(--fd-bg-primary);
+                      border: 1px dashed var(--fd-accent);
+                      border-radius: var(--fd-radius);
+                    "
+                  >
+                    <div
+                      style="
+                        font-size: 0.75rem;
+                        color: var(--fd-text-secondary);
+                        text-transform: uppercase;
+                        font-weight: 600;
+                      "
+                    >
+                      Invite Code:
+                    </div>
+                    <code
+                      class="fw-bold"
+                      style="
+                        font-size: 0.95rem;
+                        color: var(--fd-accent);
+                        letter-spacing: 0.05em;
+                      "
+                      >ALPHA-7X9K</code
+                    >
+                    <button
+                      class="btn-fd-icon"
+                      style="width: 28px; height: 28px; font-size: 0.8rem"
+                      onclick="copyInviteCode('ALPHA-7X9K')"
+                      title="Copy invite code"
+                    >
+                      <i class="bi bi-clipboard"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="d-flex align-items-center gap-2"
+                    style="font-size: 0.875rem; color: var(--fd-text-secondary)"
+                  >
+                    <i
+                      class="bi bi-pie-chart"
+                      style="color: var(--fd-accent)"
+                    ></i>
+                    <span
+                      >Capacity:
+                      <strong
+                        id="team-capacity-text"
+                        style="color: var(--fd-text-primary)"
+                        >4 / 5 Members</strong
+                      ></span
+                    >
+                  </div>
+                  <button
+                    class="btn-fd-primary"
+                    data-fd-open-modal="modal-invite-member"
+                  >
+                    <i class="bi bi-person-plus"></i> Invite Member
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-section-header">
+            <div class="fd-section-title">
+              <i class="bi bi-people-fill"></i>
+              <span>Team Members (<span id="member-count-badge">4</span>)</span>
+            </div>
+            <span style="font-size: 0.8125rem; color: var(--fd-text-tertiary)"
+              >Each card displays individual progress, tasks assigned, and
+              administrative options</span
+            >
+          </div>
+          <div class="row g-4 mb-4" id="members-grid-container"></div>
+          <div
+            class="card mb-4"
+            style="
+              background: var(--fd-bg-card);
+              border: 1px solid var(--fd-border);
+              border-radius: var(--fd-radius-md);
+              box-shadow: var(--fd-shadow-card);
+            "
+          >
+            <div
+              class="card-header bg-transparent d-flex align-items-center justify-content-between"
+              style="
+                border-bottom: 1px solid var(--fd-border);
+                padding: 1rem 1.25rem;
+              "
+            >
+              <div class="d-flex align-items-center gap-2">
+                <i
+                  class="bi bi-envelope-paper-fill"
+                  style="color: var(--fd-warning); font-size: 1.1rem"
+                ></i>
+                <h6 class="mb-0 fw-bold" style="color: var(--fd-text-primary)">
+                  Pending Invitations
+                </h6>
+              </div>
+              <button
+                class="btn-fd-ghost"
+                onclick="renderPendingInvitations()"
+                style="font-size: 0.8rem; padding: 0.25rem 0.6rem"
+              >
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+              </button>
+            </div>
+            <div class="fd-table-wrapper">
+              <table class="fd-table">
+                <thead>
+                  <tr>
+                    <th>Invited Email</th>
+                    <th>Invite Code</th>
+                    <th>Sent By</th>
+                    <th>Sent Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="invitations-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div
+            class="card"
+            style="
+              background: var(--fd-bg-card);
+              border: 1px solid var(--fd-border);
+              border-radius: var(--fd-radius-md);
+              box-shadow: var(--fd-shadow-card);
+            "
+          >
+            <div
+              class="card-header bg-transparent d-flex align-items-center justify-content-between"
+              style="
+                border-bottom: 1px solid var(--fd-border);
+                padding: 1rem 1.25rem;
+              "
+            >
+              <div class="d-flex align-items-center gap-2">
+                <i
+                  class="bi bi-clock-history"
+                  style="color: var(--fd-accent); font-size: 1.1rem"
+                ></i>
+                <h6 class="mb-0 fw-bold" style="color: var(--fd-text-primary)">
+                  Alpha Squad Activity History (Last 10 Events)
+                </h6>
+              </div>
+              <a
+                href="../shared/activity-feed.html"
+                class="btn-fd-ghost"
+                style="font-size: 0.8rem; padding: 0.25rem 0.6rem"
+                >Global Feed <i class="bi bi-arrow-right"></i
+              ></a>
+            </div>
+            <div class="card-body p-3" id="team-activity-list"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="fd-search-overlay" class="fd-search-overlay">
+      <div class="fd-search-box">
+        <div class="fd-search-input-row">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            id="fd-search-input"
+            placeholder="Search projects, tasks, people..."
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="fd-search-results" class="fd-search-results"></div>
+        <div class="fd-search-footer">
+          <span><span class="fd-search-shortcut">↑↓</span> Navigate</span>
+          <span><span class="fd-search-shortcut">↵</span> Open</span>
+          <span><span class="fd-search-shortcut">Esc</span> Close</span>
+        </div>
+      </div>
+    </div>
+    <div id="fd-confirm-overlay" class="fd-confirm-overlay"></div>
+    <div id="fd-toast-container"></div>
+    <div id="modal-invite-member" class="fd-modal-overlay">
+      <div class="fd-modal">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Invite New Member</span>
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-invite-member"
+          >
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+        <form id="form-invite-member" onsubmit="handleSendInvite(event)">
+          <div class="fd-modal-body">
+            <div class="mb-3">
+              <label class="fd-label"
+                >Student University Email
+                <span style="color: var(--fd-error)">*</span></label
+              >
+              <input
+                type="email"
+                class="fd-input"
+                id="invite-email"
+                placeholder="student.name@university.edu"
+                required
+              />
+              <div
+                style="
+                  font-size: 0.75rem;
+                  color: var(--fd-text-tertiary);
+                  margin-top: 0.35rem;
+                "
+              >
+                Must be a valid student email address registered in the
+                university directory.
+              </div>
+            </div>
+            <div
+              class="p-3 mb-3"
+              style="
+                background: var(--fd-bg-primary);
+                border: 1px solid var(--fd-border);
+                border-radius: var(--fd-radius);
+              "
+            >
+              <div
+                class="d-flex align-items-center justify-content-between mb-1"
+              >
+                <span
+                  class="fw-semibold"
+                  style="font-size: 0.8125rem; color: var(--fd-text-primary)"
+                  >Shareable Team Code:</span
+                >
+                <button
+                  type="button"
+                  class="btn-fd-ghost"
+                  style="padding: 0.1rem 0.5rem; font-size: 0.75rem"
+                  onclick="copyInviteCode('ALPHA-7X9K')"
+                >
+                  <i class="bi bi-clipboard"></i> Copy
+                </button>
+              </div>
+              <div
+                style="
+                  font-size: 1.2rem;
+                  font-weight: 800;
+                  letter-spacing: 0.08em;
+                  color: var(--fd-accent);
+                "
+              >
+                ALPHA-7X9K
+              </div>
+              <div
+                style="
+                  font-size: 0.75rem;
+                  color: var(--fd-text-secondary);
+                  margin-top: 0.25rem;
+                "
+              >
+                Teammates can also join instantly by entering this code on their
+                dashboard.
+              </div>
+            </div>
+            <div
+              class="p-2 px-3"
+              style="
+                background: var(--fd-warning-light);
+                border: 1px solid var(--fd-warning);
+                border-radius: var(--fd-radius);
+                font-size: 0.75rem;
+                color: #92400e;
+              "
+            >
+              <i class="bi bi-info-circle-fill me-1"></i>
+              <strong>Demo notice:</strong> Invitation codes are shown for
+              demonstration. Backend validation and email dispatch required in
+              production.
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-invite-member"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">
+              <i class="bi bi-send-fill"></i> Send Invite
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-transfer-member" class="fd-modal-overlay">
+      <div class="fd-modal">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-arrow-left-right"></i>
+            <span>Reassign Member to Another Team</span>
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-transfer-member"
+          >
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+        <form id="form-transfer-member" onsubmit="handleTransferMember(event)">
+          <div class="fd-modal-body">
+            <input type="hidden" id="transfer-member-id" value="" />
+            <div class="mb-3">
+              <label class="fd-label">Team Member</label>
+              <input
+                type="text"
+                class="fd-input"
+                id="transfer-member-name"
+                readonly="readonly"
+                style="background: var(--fd-bg-tertiary)"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="fd-label"
+                >Destination Team
+                <span style="color: var(--fd-error)">*</span></label
+              >
+              <select class="fd-select" id="transfer-target-team" required>
+                <option value="t2">
+                  Beta Builders (t2) — Lead: Jordan Kim
+                </option>
+                <option value="t3">Gamma Force (t3) — Lead: Morgan Chen</option>
+                <option value="t4">Delta Dev (t4) — Unassigned</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="fd-label">Reason for Reassignment</label>
+              <textarea
+                class="fd-input"
+                id="transfer-reason"
+                rows="3"
+                placeholder="Explain the project scope adjustment or team balancing reason..."
+              ></textarea>
+            </div>
+            <div
+              class="p-2 px-3"
+              style="
+                background: var(--fd-accent-light);
+                border: 1px solid var(--fd-accent);
+                border-radius: var(--fd-radius);
+                font-size: 0.75rem;
+                color: var(--fd-accent);
+              "
+            >
+              <i class="bi bi-info-circle-fill me-1"></i> Transfer requests
+              require approval from Course Instructor (Dr. Sarah Mitchell).
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-transfer-member"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">
+              Submit Transfer Request
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="../assets/js/mock-data.js"></script>
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/forms.js"></script>
+    <script src="../assets/js/pages/leader-team.js"></script>
+  </body>
+</html>

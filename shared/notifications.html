@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Notifications — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="../assets/css/responsive-enhancements.css" />
+  </head>
+  <body>
+    <div id="fd-sidebar-overlay" class="fd-sidebar-overlay"></div>
+    <div class="fd-app-shell">
+      <aside id="fd-sidebar" class="fd-sidebar">
+        <div class="fd-sidebar-brand">
+          <div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-sidebar-brand-text">FlowDesk</span>
+        </div>
+        <nav id="fd-sidebar-nav" class="fd-sidebar-nav"></nav>
+        <div class="fd-sidebar-footer">
+          <div class="fd-sidebar-user">
+            <div
+              class="fd-avatar fd-avatar-sm"
+              data-fd-user-avatar
+              style="background: var(--fd-grad-primary)"
+            >
+              U
+            </div>
+            <div class="fd-sidebar-user-info">
+              <div class="fd-sidebar-user-name" data-fd-user-name>
+                Loading...
+              </div>
+              <div class="fd-sidebar-user-role" data-fd-user-role>Role</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="fd-main">
+        <header class="fd-topbar">
+          <button class="fd-topbar-toggle" data-fd-sidebar-toggle>
+            <i class="bi bi-list"></i>
+          </button>
+          <div id="fd-breadcrumb" class="fd-breadcrumb"></div>
+          <div class="fd-topbar-search" data-fd-search-open>
+            <i class="bi bi-search"></i><span>Search...</span><kbd>Ctrl+K</kbd>
+          </div>
+          <div class="fd-topbar-actions">
+            <button
+              class="fd-topbar-btn"
+              onclick="location.href = '../shared/notifications.html'"
+              style="position: relative"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="fd-notif-dot fd-notif-count"></span>
+            </button>
+            <button class="fd-theme-toggle fd-topbar-btn">
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="fd-dropdown">
+              <button
+                class="fd-topbar-profile"
+                data-fd-dropdown-toggle="profile-menu"
+              >
+                <div
+                  class="fd-avatar fd-avatar-sm fd-topbar-avatar"
+                  style="background: var(--fd-grad-primary)"
+                >
+                  U
+                </div>
+                <span class="fd-topbar-profile-name" data-fd-user-name
+                  >User</span
+                >
+                <i
+                  class="bi bi-chevron-down"
+                  style="font-size: 0.7rem; color: var(--fd-text-tertiary)"
+                ></i>
+              </button>
+              <div id="profile-menu" class="fd-dropdown-menu">
+                <div
+                  style="
+                    padding: 0.75rem 0.875rem;
+                    border-bottom: 1px solid var(--fd-border);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 0.875rem;
+                      font-weight: 600;
+                      color: var(--fd-text-primary);
+                    "
+                    data-fd-user-name
+                  >
+                    User Name
+                  </div>
+                  <div
+                    style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                    data-fd-user-email
+                  >
+                    email@example.com
+                  </div>
+                </div>
+                <a class="fd-dropdown-item" href="../shared/settings.html"
+                  ><i class="bi bi-gear"></i> Settings</a
+                >
+                <div class="fd-dropdown-divider"></div>
+                <div class="fd-dropdown-item" data-fd-reset-demo>
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Demo Data
+                </div>
+                <div class="fd-dropdown-divider"></div>
+                <a class="fd-dropdown-item danger" href="../login.html"
+                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
+                >
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="fd-page">
+          <div
+            class="fd-page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+          >
+            <div>
+              <h1 class="fd-page-title">
+                <i class="bi bi-bell-fill"></i> Notifications
+              </h1>
+              <p class="fd-page-subtitle">
+                Stay updated on project approvals, task assignments, and team
+                activity.
+              </p>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn-fd-secondary" onclick="markAllRead()">
+                <i class="bi bi-check2-all"></i> Mark All Read
+              </button>
+            </div>
+          </div>
+          <div class="fd-card p-2 mb-4 d-flex gap-2 flex-wrap">
+            <button
+              class="btn-fd-primary btn-sm"
+              id="tab-all"
+              onclick="setFilter('all')"
+            >
+              All
+            </button>
+            <button
+              class="btn-fd-ghost btn-sm"
+              id="tab-unread"
+              onclick="setFilter('unread')"
+            >
+              Unread
+            </button>
+            <button
+              class="btn-fd-ghost btn-sm"
+              id="tab-approval"
+              onclick="setFilter('approval')"
+            >
+              Approvals
+            </button>
+            <button
+              class="btn-fd-ghost btn-sm"
+              id="tab-task"
+              onclick="setFilter('task')"
+            >
+              Tasks
+            </button>
+            <button
+              class="btn-fd-ghost btn-sm"
+              id="tab-system"
+              onclick="setFilter('system')"
+            >
+              System
+            </button>
+          </div>
+          <div id="notifications-list" class="fd-card p-3"></div>
+        </div>
+      </main>
+    </div>
+    <div id="fd-search-overlay" class="fd-search-overlay">
+      <div class="fd-search-box">
+        <div class="fd-search-input-row">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            id="fd-search-input"
+            placeholder="Search projects, tasks, people..."
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="fd-search-results" class="fd-search-results"></div>
+        <div class="fd-search-footer">
+          <span><span class="fd-search-shortcut">↑↓</span> Navigate</span>
+          <span><span class="fd-search-shortcut">↵</span> Open</span>
+          <span><span class="fd-search-shortcut">Esc</span> Close</span>
+        </div>
+      </div>
+    </div>
+    <div id="fd-confirm-overlay" class="fd-confirm-overlay"></div>
+    <div id="fd-toast-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/mock-data.js"></script>
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/forms.js"></script>
+    <script src="../assets/js/pages/shared-notifications.js"></script>
+  </body>
+</html>

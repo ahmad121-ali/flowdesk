@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Task Management — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="../assets/css/responsive-enhancements.css" />
+  </head>
+  <body>
+    <div id="fd-sidebar-overlay" class="fd-sidebar-overlay"></div>
+    <div class="fd-app-shell">
+      <aside id="fd-sidebar" class="fd-sidebar">
+        <div class="fd-sidebar-brand">
+          <div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-sidebar-brand-text">FlowDesk</span>
+        </div>
+        <nav id="fd-sidebar-nav" class="fd-sidebar-nav"></nav>
+        <div class="fd-sidebar-footer">
+          <div class="fd-sidebar-user">
+            <div
+              class="fd-avatar fd-avatar-sm"
+              data-fd-user-avatar
+              style="background: var(--fd-grad-primary)"
+            >
+              U
+            </div>
+            <div class="fd-sidebar-user-info">
+              <div class="fd-sidebar-user-name" data-fd-user-name>
+                Loading...
+              </div>
+              <div class="fd-sidebar-user-role" data-fd-user-role>Role</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="fd-main">
+        <header class="fd-topbar">
+          <button
+            class="fd-topbar-toggle"
+            data-fd-sidebar-toggle
+            aria-label="Toggle sidebar"
+          >
+            <i class="bi bi-list"></i>
+          </button>
+          <div id="fd-breadcrumb" class="fd-breadcrumb"></div>
+          <div class="fd-topbar-search" data-fd-search-open>
+            <i class="bi bi-search"></i> <span>Search...</span>
+            <kbd>Ctrl+K</kbd>
+          </div>
+          <div class="fd-topbar-actions">
+            <button
+              class="fd-topbar-create"
+              data-fd-open-modal="modal-create-task"
+            >
+              <i class="bi bi-plus-lg"></i> <span>Create Task</span>
+            </button>
+            <button
+              class="fd-topbar-btn"
+              onclick="location.href = '../shared/notifications.html'"
+              style="position: relative"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="fd-notif-dot fd-notif-count"></span>
+            </button>
+            <button class="fd-theme-toggle fd-topbar-btn">
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="fd-dropdown">
+              <button
+                class="fd-topbar-profile"
+                data-fd-dropdown-toggle="profile-menu"
+              >
+                <div
+                  class="fd-avatar fd-avatar-sm fd-topbar-avatar"
+                  style="background: var(--fd-grad-primary)"
+                >
+                  AR
+                </div>
+                <span class="fd-topbar-profile-name" data-fd-user-name
+                  >Alex Rivera</span
+                >
+                <i
+                  class="bi bi-chevron-down"
+                  style="font-size: 0.7rem; color: var(--fd-text-tertiary)"
+                ></i>
+              </button>
+              <div id="profile-menu" class="fd-dropdown-menu">
+                <div
+                  style="
+                    padding: 0.75rem 0.875rem;
+                    border-bottom: 1px solid var(--fd-border);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 0.875rem;
+                      font-weight: 600;
+                      color: var(--fd-text-primary);
+                    "
+                    data-fd-user-name
+                  >
+                    Alex Rivera
+                  </div>
+                  <div
+                    style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                    data-fd-user-email
+                  >
+                    alex.rivera@student.edu
+                  </div>
+                </div>
+                <a class="fd-dropdown-item" href="../shared/settings.html"
+                  ><i class="bi bi-gear"></i> Settings</a
+                >
+                <a class="fd-dropdown-item" href="../shared/my-progress.html"
+                  ><i class="bi bi-graph-up"></i> My Progress</a
+                >
+                <div class="fd-dropdown-divider"></div>
+                <div class="fd-dropdown-item" data-fd-reset-demo>
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Demo Data
+                </div>
+                <div class="fd-dropdown-divider"></div>
+                <a class="fd-dropdown-item danger" href="../login.html"
+                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
+                >
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="fd-page">
+          <div class="fd-demo-banner">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div style="flex: 1">
+              <strong>Demonstration Mode:</strong> Managing all sprint and
+              backlog tasks for Alpha Squad. Edits, creations, and completions
+              persist across pages in session storage.
+            </div>
+            <span class="fd-badge fd-badge-muted no-dot">Live Demo</span>
+          </div>
+          <div
+            class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+          >
+            <div>
+              <h1 class="fd-page-title mb-1">
+                <i class="bi bi-check2-square"></i> Task Management
+              </h1>
+              <p class="fd-page-subtitle mb-0">
+                Assign, track, and manage team deliverables across sprint
+                phases.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-fd-secondary" onclick="exportTasksCSV()">
+                <i class="bi bi-download"></i> Export CSV
+              </button>
+              <a href="../shared/kanban.html" class="btn-fd-secondary"
+                ><i class="bi bi-kanban"></i> Kanban View </a
+              ><button
+                class="btn-fd-primary"
+                data-fd-open-modal="modal-create-task"
+              >
+                <i class="bi bi-plus-lg"></i> Create Task
+              </button>
+            </div>
+          </div>
+          <div
+            class="fd-grid-stats mb-4"
+            style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))"
+          >
+            <div class="fd-stat-card primary">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">Total Tasks</span>
+                <div class="fd-stat-icon primary">
+                  <i class="bi bi-list-task"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-total-tasks">0</div>
+              <div
+                class="fd-stat-trend"
+                style="color: var(--fd-text-tertiary); font-size: 0.75rem"
+              >
+                Alpha Squad project tasks
+              </div>
+            </div>
+            <div class="fd-stat-card violet">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">Open Tasks</span>
+                <div class="fd-stat-icon violet">
+                  <i class="bi bi-hourglass-split"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-open-tasks">0</div>
+              <div
+                class="fd-stat-trend"
+                style="color: var(--fd-text-secondary); font-size: 0.75rem"
+              >
+                Active backlog & sprint
+              </div>
+            </div>
+            <div class="fd-stat-card warning">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">In Progress</span>
+                <div class="fd-stat-icon warning">
+                  <i class="bi bi-arrow-repeat"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-inprogress-tasks">0</div>
+              <div
+                class="fd-stat-trend"
+                style="color: var(--fd-warning); font-size: 0.75rem"
+              >
+                Under active development
+              </div>
+            </div>
+            <div class="fd-stat-card success">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">Completed</span>
+                <div class="fd-stat-icon success">
+                  <i class="bi bi-check2-circle"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-done-tasks">0</div>
+              <div class="fd-stat-trend up">
+                <i class="bi bi-check-lg"></i> Verified & Done
+              </div>
+            </div>
+            <div class="fd-stat-card danger">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">Overdue</span>
+                <div class="fd-stat-icon danger">
+                  <i class="bi bi-calendar-x"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-overdue-tasks">0</div>
+              <div class="fd-stat-trend down" id="stat-overdue-trend">
+                <i class="bi bi-exclamation-triangle"></i> Needs attention
+              </div>
+            </div>
+          </div>
+          <div
+            class="card mb-4"
+            style="
+              background: var(--fd-bg-card);
+              border: 1px solid var(--fd-border);
+              border-radius: var(--fd-radius-md);
+              box-shadow: var(--fd-shadow-card);
+            "
+          >
+            <div class="p-3">
+              <div class="row g-2 align-items-center">
+                <div class="col-md-3">
+                  <div
+                    class="d-flex align-items-center px-2"
+                    style="
+                      background: var(--fd-bg-primary);
+                      border: 1px solid var(--fd-border);
+                      border-radius: var(--fd-radius);
+                    "
+                  >
+                    <i class="bi bi-search text-muted me-2"></i>
+                    <input
+                      type="text"
+                      id="filter-search"
+                      class="border-0 bg-transparent py-2 w-100"
+                      style="
+                        outline: 0;
+                        font-size: 0.875rem;
+                        color: var(--fd-text-primary);
+                      "
+                      placeholder="Search task title or label..."
+                      oninput="applyFilters()"
+                    />
+                  </div>
+                </div>
+                <div class="col-6 col-md-2">
+                  <select
+                    class="fd-select"
+                    id="filter-assignee"
+                    onchange="applyFilters()"
+                  >
+                    <option value="">All Assignees</option>
+                    <option value="u2">Alex Rivera (Leader)</option>
+                    <option value="u5">Casey Thompson</option>
+                    <option value="u6">Riley Patel</option>
+                    <option value="u7">Taylor Brooks</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <select
+                    class="fd-select"
+                    id="filter-priority"
+                    onchange="applyFilters()"
+                  >
+                    <option value="">All Priorities</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <select
+                    class="fd-select"
+                    id="filter-status"
+                    onchange="applyFilters()"
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="backlog">Backlog</option>
+                    <option value="todo">To Do</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="review">In Review</option>
+                    <option value="done">Done</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <select
+                    class="fd-select"
+                    id="filter-project"
+                    onchange="applyFilters()"
+                  >
+                    <option value="all">All Projects</option>
+                    <option value="p1" selected="selected">
+                      FlowDesk Web App (p1)
+                    </option>
+                    <option value="p3">Campus Events (p3)</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-1 text-md-end">
+                  <button
+                    class="btn-fd-ghost w-100"
+                    onclick="resetFilters()"
+                    title="Reset Filters"
+                    style="font-size: 0.8125rem"
+                  >
+                    <i class="bi bi-arrow-counterclockwise"></i> Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            id="bulk-actions-bar"
+            class="card mb-3 p-3 align-items-center justify-content-between flex-row gap-3"
+            style="
+              display: none;
+              background: var(--fd-accent-light);
+              border: 1px solid var(--fd-accent);
+              border-radius: var(--fd-radius-md);
+            "
+          >
+            <div class="d-flex align-items-center gap-2">
+              <i
+                class="bi bi-check2-all text-accent"
+                style="font-size: 1.2rem"
+              ></i>
+              <span
+                class="fw-bold"
+                style="color: var(--fd-accent); font-size: 0.875rem"
+                ><span id="bulk-selected-count">0</span> tasks selected</span
+              >
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button
+                class="btn-fd-success"
+                style="padding: 0.4rem 0.8rem; font-size: 0.8rem"
+                onclick="bulkMarkDone()"
+              >
+                <i class="bi bi-check-circle"></i> Mark as Done
+              </button>
+              <div class="dropdown d-inline-block">
+                <button
+                  class="btn-fd-secondary"
+                  style="padding: 0.4rem 0.8rem; font-size: 0.8rem"
+                  onclick="toggleBulkAssignDropdown()"
+                >
+                  <i class="bi bi-person"></i> Assign To...
+                </button>
+                <div
+                  id="bulk-assign-menu"
+                  class="fd-dropdown-menu"
+                  style="min-width: 180px"
+                >
+                  <a
+                    class="fd-dropdown-item"
+                    href="javascript:void(0)"
+                    onclick="bulkAssign('u2')"
+                    >Alex Rivera</a
+                  >
+                  <a
+                    class="fd-dropdown-item"
+                    href="javascript:void(0)"
+                    onclick="bulkAssign('u5')"
+                    >Casey Thompson</a
+                  >
+                  <a
+                    class="fd-dropdown-item"
+                    href="javascript:void(0)"
+                    onclick="bulkAssign('u6')"
+                    >Riley Patel</a
+                  >
+                  <a
+                    class="fd-dropdown-item"
+                    href="javascript:void(0)"
+                    onclick="bulkAssign('u7')"
+                    >Taylor Brooks</a
+                  >
+                </div>
+              </div>
+              <button
+                class="btn-fd-danger"
+                style="padding: 0.4rem 0.8rem; font-size: 0.8rem"
+                onclick="bulkDelete()"
+              >
+                <i class="bi bi-trash"></i> Delete Selected
+              </button>
+              <button
+                class="btn-fd-ghost"
+                style="padding: 0.4rem 0.6rem; font-size: 0.8rem"
+                onclick="deselectAllTasks()"
+              >
+                Clear Selection
+              </button>
+            </div>
+          </div>
+          <div class="fd-table-container mb-4">
+            <div class="fd-table-wrapper">
+              <table class="fd-table" id="tasks-table">
+                <thead>
+                  <tr>
+                    <th style="width: 40px">
+                      <input
+                        type="checkbox"
+                        class="form-check-input"
+                        id="check-all-tasks"
+                        onchange="toggleSelectAll(this)"
+                      />
+                    </th>
+                    <th style="width: 110px">Priority</th>
+                    <th>Task Title</th>
+                    <th>Assignee</th>
+                    <th>Status</th>
+                    <th>Due Date</th>
+                    <th>Labels</th>
+                    <th class="text-end" style="width: 120px">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tasks-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="fd-search-overlay" class="fd-search-overlay">
+      <div class="fd-search-box">
+        <div class="fd-search-input-row">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            id="fd-search-input"
+            placeholder="Search projects, tasks, people..."
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="fd-search-results" class="fd-search-results"></div>
+        <div class="fd-search-footer">
+          <span><span class="fd-search-shortcut">↑↓</span> Navigate</span>
+          <span><span class="fd-search-shortcut">↵</span> Open</span>
+          <span><span class="fd-search-shortcut">Esc</span> Close</span>
+        </div>
+      </div>
+    </div>
+    <div id="fd-confirm-overlay" class="fd-confirm-overlay"></div>
+    <div id="fd-toast-container"></div>
+    <div id="modal-create-task" class="fd-modal-overlay">
+      <div class="fd-modal fd-modal-lg">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-plus-circle-fill"></i> <span>Create New Task</span>
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-create-task"
+          >
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+        <form id="form-create-task" onsubmit="handleCreateTask(event)">
+          <div class="fd-modal-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="fd-label"
+                  >Task Title
+                  <span style="color: var(--fd-error)">*</span></label
+                >
+                <input
+                  type="text"
+                  class="fd-input"
+                  id="task-title"
+                  placeholder="e.g. Implement user dashboard charts"
+                  required
+                />
+              </div>
+              <div class="col-12">
+                <label class="fd-label">Description</label>
+                <textarea
+                  class="fd-input"
+                  id="task-desc"
+                  rows="3"
+                  placeholder="Provide context, acceptance criteria, or technical details..."
+                ></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="fd-label">Project</label>
+                <select class="fd-select" id="task-project" required>
+                  <option value="p1" selected="selected">
+                    FlowDesk Web Application (p1)
+                  </option>
+                  <option value="p3">
+                    Campus Event Management System (p3)
+                  </option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="fd-label"
+                  >Assignee <span style="color: var(--fd-error)">*</span></label
+                >
+                <select class="fd-select" id="task-assignee" required>
+                  <option value="u2">Alex Rivera (Leader)</option>
+                  <option value="u5">Casey Thompson (Member)</option>
+                  <option value="u6">Riley Patel (Member)</option>
+                  <option value="u7">Taylor Brooks (Member)</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="fd-label">Priority</label>
+                <select class="fd-select" id="task-priority">
+                  <option value="critical">Critical</option>
+                  <option value="high" selected="selected">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="fd-label">Status Column</label>
+                <select class="fd-select" id="task-column">
+                  <option value="backlog">Backlog</option>
+                  <option value="todo" selected="selected">To Do</option>
+                  <option value="progress">In Progress</option>
+                  <option value="review">In Review</option>
+                  <option value="done">Done</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="fd-label">Due Date</label>
+                <input
+                  type="date"
+                  class="fd-input"
+                  id="task-due-date"
+                  value="2024-11-15"
+                />
+              </div>
+              <div class="col-12">
+                <label class="fd-label">Labels (comma-separated)</label>
+                <input
+                  type="text"
+                  class="fd-input"
+                  id="task-labels"
+                  placeholder="frontend, database, api"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-create-task"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">
+              <i class="bi bi-check-lg"></i> Create Task
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-edit-task" class="fd-modal-overlay">
+      <div class="fd-modal fd-modal-lg">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-pencil-square"></i> <span>Edit Task</span>
+          </div>
+          <button class="fd-modal-close" data-fd-close-modal="modal-edit-task">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+        <form id="form-edit-task" onsubmit="handleUpdateTask(event)">
+          <div class="fd-modal-body">
+            <input type="hidden" id="edit-task-id" value="" />
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="fd-label"
+                  >Task Title
+                  <span style="color: var(--fd-error)">*</span></label
+                >
+                <input
+                  type="text"
+                  class="fd-input"
+                  id="edit-task-title"
+                  required
+                />
+              </div>
+              <div class="col-12">
+                <label class="fd-label">Description</label>
+                <textarea
+                  class="fd-input"
+                  id="edit-task-desc"
+                  rows="3"
+                ></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="fd-label">Assignee</label>
+                <select class="fd-select" id="edit-task-assignee">
+                  <option value="u2">Alex Rivera (Leader)</option>
+                  <option value="u5">Casey Thompson (Member)</option>
+                  <option value="u6">Riley Patel (Member)</option>
+                  <option value="u7">Taylor Brooks (Member)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="fd-label">Priority</label>
+                <select class="fd-select" id="edit-task-priority">
+                  <option value="critical">Critical</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="fd-label">Status</label>
+                <select class="fd-select" id="edit-task-status">
+                  <option value="backlog">Backlog</option>
+                  <option value="todo">To Do</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="review">In Review</option>
+                  <option value="done">Done</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="fd-label">Due Date</label>
+                <input type="date" class="fd-input" id="edit-task-due-date" />
+              </div>
+              <div class="col-12">
+                <label class="fd-label">Labels (comma-separated)</label>
+                <input type="text" class="fd-input" id="edit-task-labels" />
+              </div>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-edit-task"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">
+              <i class="bi bi-save"></i> Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="../assets/js/mock-data.js"></script>
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/forms.js"></script>
+    <script src="../assets/js/pages/leader-tasks.js"></script>
+  </body>
+</html>

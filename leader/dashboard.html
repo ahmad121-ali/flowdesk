@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Leader Dashboard — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="../assets/css/responsive-enhancements.css" />
+  </head>
+  <body>
+    <div id="fd-sidebar-overlay" class="fd-sidebar-overlay"></div>
+    <div class="fd-app-shell">
+      <aside id="fd-sidebar" class="fd-sidebar">
+        <div class="fd-sidebar-brand">
+          <div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-sidebar-brand-text">FlowDesk</span>
+        </div>
+        <nav id="fd-sidebar-nav" class="fd-sidebar-nav"></nav>
+        <div class="fd-sidebar-footer">
+          <div class="fd-sidebar-user">
+            <div
+              class="fd-avatar fd-avatar-sm"
+              data-fd-user-avatar
+              style="background: var(--fd-grad-primary)"
+            >
+              U
+            </div>
+            <div class="fd-sidebar-user-info">
+              <div class="fd-sidebar-user-name" data-fd-user-name>
+                Loading...
+              </div>
+              <div class="fd-sidebar-user-role" data-fd-user-role>Role</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="fd-main">
+        <header class="fd-topbar">
+          <button
+            class="fd-topbar-toggle"
+            data-fd-sidebar-toggle
+            aria-label="Toggle sidebar"
+          >
+            <i class="bi bi-list"></i>
+          </button>
+          <div id="fd-breadcrumb" class="fd-breadcrumb"></div>
+          <div class="fd-topbar-search" data-fd-search-open>
+            <i class="bi bi-search"></i> <span>Search...</span>
+            <kbd>Ctrl+K</kbd>
+          </div>
+          <div class="fd-topbar-actions">
+            <button
+              class="fd-topbar-create"
+              data-fd-open-modal="modal-create-task"
+            >
+              <i class="bi bi-plus-lg"></i> <span>Create Task</span>
+            </button>
+            <button
+              class="fd-topbar-btn"
+              onclick="location.href = '../shared/notifications.html'"
+              style="position: relative"
+              title="Notifications"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="fd-notif-dot fd-notif-count"></span>
+            </button>
+            <button class="fd-theme-toggle fd-topbar-btn" title="Toggle theme">
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="fd-dropdown">
+              <button
+                class="fd-topbar-profile"
+                data-fd-dropdown-toggle="profile-menu"
+              >
+                <div
+                  class="fd-avatar fd-avatar-sm fd-topbar-avatar"
+                  style="background: var(--fd-grad-primary)"
+                >
+                  AR
+                </div>
+                <span class="fd-topbar-profile-name" data-fd-user-name
+                  >Alex Rivera</span
+                >
+                <i
+                  class="bi bi-chevron-down"
+                  style="font-size: 0.7rem; color: var(--fd-text-tertiary)"
+                ></i>
+              </button>
+              <div id="profile-menu" class="fd-dropdown-menu">
+                <div
+                  style="
+                    padding: 0.75rem 0.875rem;
+                    border-bottom: 1px solid var(--fd-border);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 0.875rem;
+                      font-weight: 600;
+                      color: var(--fd-text-primary);
+                    "
+                    data-fd-user-name
+                  >
+                    Alex Rivera
+                  </div>
+                  <div
+                    style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                    data-fd-user-email
+                  >
+                    alex.rivera@student.edu
+                  </div>
+                </div>
+                <a class="fd-dropdown-item" href="../shared/settings.html"
+                  ><i class="bi bi-gear"></i> Settings</a
+                >
+                <a class="fd-dropdown-item" href="../shared/my-progress.html"
+                  ><i class="bi bi-graph-up"></i> My Progress</a
+                >
+                <div class="fd-dropdown-divider"></div>
+                <div class="fd-dropdown-item" data-fd-reset-demo>
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Demo Data
+                </div>
+                <div class="fd-dropdown-divider"></div>
+                <a class="fd-dropdown-item danger" href="../login.html"
+                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
+                >
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="fd-page">
+          <div class="fd-demo-banner">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div style="flex: 1">
+              <strong>Demonstration Mode:</strong> You are managing Alpha Squad
+              as <strong>Alex Rivera (Group Leader)</strong>. All actions are
+              simulated and update local storage state.
+            </div>
+            <span class="fd-badge fd-badge-muted no-dot">Live Demo</span>
+          </div>
+          <div class="fd-role-switcher">
+            <span
+              style="
+                font-size: 0.8125rem;
+                font-weight: 600;
+                color: var(--fd-text-secondary);
+                display: flex;
+                align-items: center;
+                gap: 0.4rem;
+              "
+              ><i class="bi bi-person-badge"></i> Demo Role Switcher: </span
+            ><button class="fd-role-btn" data-user-id="u1">
+              <i class="bi bi-mortarboard me-1"></i>Teacher (Dr. Mitchell)
+            </button>
+            <button class="fd-role-btn active" data-user-id="u2">
+              <i class="bi bi-person-gear me-1"></i>Group Leader (Alex Rivera)
+            </button>
+            <button class="fd-role-btn" data-user-id="u5">
+              <i class="bi bi-person me-1"></i>Team Member (Casey Thompson)
+            </button>
+          </div>
+          <div
+            class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+            style="
+              background: var(--fd-bg-card);
+              border: 1px solid var(--fd-border);
+              border-radius: var(--fd-radius-md);
+              padding: 1.5rem 1.75rem;
+              box-shadow: var(--fd-shadow-sm);
+            "
+          >
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="fd-page-title mb-0" style="font-size: 1.6rem">
+                  Welcome back, Alex! 👋
+                </h1>
+                <span class="fd-badge fd-badge-primary"
+                  ><i class="bi bi-shield-check"></i> Group Leader</span
+                >
+              </div>
+              <p class="fd-page-subtitle mb-0">
+                <span id="current-date-text">Thursday, October 24, 2024</span> ·
+                Managing
+                <strong style="color: var(--fd-text-primary)"
+                  >Alpha Squad</strong
+                >
+                (4 members) for
+                <strong style="color: var(--fd-text-primary)"
+                  >FlowDesk Web Application</strong
+                >
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button
+                class="btn-fd-primary"
+                data-fd-open-modal="modal-create-task"
+              >
+                <i class="bi bi-plus-circle"></i> Create Task
+              </button>
+              <a
+                href="../leader/project-proposals.html"
+                class="btn-fd-secondary"
+                ><i class="bi bi-send"></i> Submit Proposal </a
+              ><a href="../shared/kanban.html" class="btn-fd-secondary"
+                ><i class="bi bi-kanban"></i> Kanban Board </a
+              ><a href="../shared/team-space.html" class="btn-fd-secondary"
+                ><i class="bi bi-chat-dots"></i> Team Space</a
+              >
+            </div>
+          </div>
+          <div
+            class="fd-grid-stats"
+            style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr))"
+          >
+            <div class="fd-stat-card primary">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">My Projects</span>
+                <div class="fd-stat-icon primary">
+                  <i class="bi bi-folder2"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-projects-count">2</div>
+              <div
+                class="fd-stat-trend"
+                style="color: var(--fd-text-tertiary); font-size: 0.75rem"
+              >
+                <span style="color: var(--fd-success); font-weight: 600"
+                  >1 Approved</span
+                >
+                ·
+                <span style="color: var(--fd-warning); font-weight: 600"
+                  >1 Pending Review</span
+                >
+              </div>
+            </div>
+            <div class="fd-stat-card cyan">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">Team Members</span>
+                <div class="fd-stat-icon cyan">
+                  <i class="bi bi-people"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-members-count">4</div>
+              <div class="fd-stat-trend up">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Alpha Squad (4/5 capacity)</span>
+              </div>
+            </div>
+            <div class="fd-stat-card violet">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">Open Tasks</span>
+                <div class="fd-stat-icon violet">
+                  <i class="bi bi-list-task"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-open-tasks">5</div>
+              <div
+                class="fd-stat-trend"
+                style="color: var(--fd-text-secondary)"
+              >
+                <span id="stat-tasks-breakdown">3 in progress · 2 to do</span>
+              </div>
+            </div>
+            <div class="fd-stat-card danger">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">Overdue Tasks</span>
+                <div class="fd-stat-icon danger">
+                  <i class="bi bi-exclamation-triangle"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-overdue-tasks">1</div>
+              <div class="fd-stat-trend down" id="stat-overdue-text">
+                <i class="bi bi-clock-history"></i>
+                <span>Requires attention</span>
+              </div>
+            </div>
+            <div class="fd-stat-card success">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fd-stat-label">Completion Rate</span>
+                <div class="fd-stat-icon success">
+                  <i class="bi bi-graph-up-arrow"></i>
+                </div>
+              </div>
+              <div class="fd-stat-value" id="stat-completion-pct">68%</div>
+              <div class="fd-stat-trend up">
+                <i class="bi bi-arrow-up-right"></i>
+                <span>FlowDesk v1 on track</span>
+              </div>
+            </div>
+          </div>
+          <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+              <div
+                class="card mb-4"
+                style="
+                  background: var(--fd-bg-card);
+                  border: 1px solid var(--fd-border);
+                  border-radius: var(--fd-radius-md);
+                  box-shadow: var(--fd-shadow-card);
+                "
+              >
+                <div
+                  class="card-header bg-transparent d-flex align-items-center justify-content-between"
+                  style="
+                    border-bottom: 1px solid var(--fd-border);
+                    padding: 1rem 1.25rem;
+                  "
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <i
+                      class="bi bi-pie-chart-fill"
+                      style="color: var(--fd-accent); font-size: 1.1rem"
+                    ></i>
+                    <h6
+                      class="mb-0 fw-bold"
+                      style="color: var(--fd-text-primary)"
+                    >
+                      FlowDesk Web Application Progress
+                    </h6>
+                  </div>
+                  <span class="fd-badge fd-badge-success">Sprint 3 Active</span>
+                </div>
+                <div class="card-body p-4">
+                  <div class="row align-items-center">
+                    <div class="col-sm-5 text-center mb-3 mb-sm-0">
+                      <div
+                        style="
+                          position: relative;
+                          display: inline-block;
+                          max-width: 180px;
+                          margin: 0 auto;
+                        "
+                      >
+                        <canvas
+                          id="chart-project-progress"
+                          width="180"
+                          height="180"
+                        ></canvas>
+                        <div
+                          style="
+                            position: absolute;
+                            top: 50%;
+                            left: 50%;
+                            transform: translate(-50%, -50%);
+                            text-align: center;
+                            pointer-events: none;
+                          "
+                        >
+                          <div
+                            style="
+                              font-size: 1.6rem;
+                              font-weight: 800;
+                              color: var(--fd-text-primary);
+                              line-height: 1;
+                            "
+                            id="doughnut-center-pct"
+                          >
+                            68%
+                          </div>
+                          <div
+                            style="
+                              font-size: 0.7rem;
+                              color: var(--fd-text-tertiary);
+                              text-transform: uppercase;
+                              font-weight: 600;
+                            "
+                          >
+                            Complete
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-7">
+                      <div class="mb-3">
+                        <div
+                          class="d-flex justify-content-between mb-1"
+                          style="font-size: 0.8125rem"
+                        >
+                          <span
+                            class="fw-semibold"
+                            style="color: var(--fd-text-primary)"
+                            >Milestone Completion</span
+                          >
+                          <span class="text-muted-fd">2 of 5 Completed</span>
+                        </div>
+                        <div class="fd-progress fd-progress-md">
+                          <div class="fd-progress-bar" style="width: 40%"></div>
+                        </div>
+                      </div>
+                      <ul
+                        class="list-unstyled mb-0"
+                        style="font-size: 0.8125rem"
+                      >
+                        <li class="d-flex align-items-center gap-2 mb-2">
+                          <i
+                            class="bi bi-check-circle-fill text-success"
+                            style="font-size: 0.95rem"
+                          ></i>
+                          <span style="color: var(--fd-text-primary)"
+                            >Requirements Gathering</span
+                          >
+                          <span class="fd-badge fd-badge-muted ms-auto no-dot"
+                            >Oct 1</span
+                          >
+                        </li>
+                        <li class="d-flex align-items-center gap-2 mb-2">
+                          <i
+                            class="bi bi-check-circle-fill text-success"
+                            style="font-size: 0.95rem"
+                          ></i>
+                          <span style="color: var(--fd-text-primary)"
+                            >UI/UX Design Mockups</span
+                          >
+                          <span class="fd-badge fd-badge-muted ms-auto no-dot"
+                            >Oct 20</span
+                          >
+                        </li>
+                        <li class="d-flex align-items-center gap-2 mb-2">
+                          <i
+                            class="bi bi-clock-history text-warning"
+                            style="font-size: 0.95rem"
+                          ></i>
+                          <span
+                            class="fw-semibold"
+                            style="color: var(--fd-text-primary)"
+                            >Backend API Development</span
+                          >
+                          <span class="fd-badge fd-badge-warning ms-auto no-dot"
+                            >Nov 15</span
+                          >
+                        </li>
+                        <li class="d-flex align-items-center gap-2">
+                          <i
+                            class="bi bi-circle text-muted"
+                            style="font-size: 0.95rem"
+                          ></i>
+                          <span style="color: var(--fd-text-secondary)"
+                            >Integration & Final Testing</span
+                          >
+                          <span class="fd-badge fd-badge-muted ms-auto no-dot"
+                            >Dec 10</span
+                          >
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="card"
+                style="
+                  background: var(--fd-bg-card);
+                  border: 1px solid var(--fd-border);
+                  border-radius: var(--fd-radius-md);
+                  box-shadow: var(--fd-shadow-card);
+                "
+              >
+                <div
+                  class="card-header bg-transparent d-flex align-items-center justify-content-between"
+                  style="
+                    border-bottom: 1px solid var(--fd-border);
+                    padding: 1rem 1.25rem;
+                  "
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <i
+                      class="bi bi-bar-chart-fill"
+                      style="color: var(--fd-violet); font-size: 1.1rem"
+                    ></i>
+                    <h6
+                      class="mb-0 fw-bold"
+                      style="color: var(--fd-text-primary)"
+                    >
+                      Team Task Allocation
+                    </h6>
+                  </div>
+                  <a
+                    href="../leader/tasks.html"
+                    class="btn-fd-ghost"
+                    style="padding: 0.25rem 0.6rem; font-size: 0.75rem"
+                    >Manage Tasks <i class="bi bi-arrow-right"></i
+                  ></a>
+                </div>
+                <div class="card-body p-4">
+                  <div class="fd-chart-container" style="height: 220px">
+                    <canvas id="chart-workload"></canvas>
+                  </div>
+                  <div
+                    class="d-flex justify-content-around text-center pt-3 border-top mt-2"
+                    style="
+                      border-color: var(--fd-border-light) !important;
+                      font-size: 0.75rem;
+                    "
+                  >
+                    <div>
+                      <span
+                        class="fw-bold"
+                        style="color: var(--fd-text-primary)"
+                        >Alex:</span
+                      >
+                      2 Tasks (Lead)
+                    </div>
+                    <div>
+                      <span
+                        class="fw-bold"
+                        style="color: var(--fd-text-primary)"
+                        >Casey:</span
+                      >
+                      2 Tasks (Dev)
+                    </div>
+                    <div>
+                      <span
+                        class="fw-bold"
+                        style="color: var(--fd-text-primary)"
+                        >Riley:</span
+                      >
+                      1 Task (Dev)
+                    </div>
+                    <div>
+                      <span
+                        class="fw-bold"
+                        style="color: var(--fd-text-primary)"
+                        >Taylor:</span
+                      >
+                      2 Tasks (Design)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div
+                class="card mb-4"
+                style="
+                  background: var(--fd-bg-card);
+                  border: 1px solid var(--fd-border);
+                  border-radius: var(--fd-radius-md);
+                  box-shadow: var(--fd-shadow-card);
+                  position: relative;
+                  overflow: hidden;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 4px;
+                    background: var(--fd-grad-warn);
+                  "
+                ></div>
+                <div
+                  class="card-header bg-transparent d-flex align-items-center justify-content-between pt-3"
+                  style="
+                    border-bottom: 1px solid var(--fd-border);
+                    padding-bottom: 0.75rem;
+                  "
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <i
+                      class="bi bi-hourglass-top"
+                      style="color: var(--fd-warning); font-size: 1.1rem"
+                    ></i>
+                    <h6
+                      class="mb-0 fw-bold"
+                      style="color: var(--fd-text-primary)"
+                    >
+                      Pending Teacher Review
+                    </h6>
+                  </div>
+                  <span class="fd-queue-badge"
+                    ><i class="bi bi-list-ol"></i> #2 in Queue</span
+                  >
+                </div>
+                <div class="card-body p-3">
+                  <div
+                    class="d-flex align-items-start justify-content-between mb-2"
+                  >
+                    <div>
+                      <h6
+                        class="fw-bold mb-1"
+                        style="color: var(--fd-text-primary)"
+                      >
+                        AI-Powered Study Assistant
+                      </h6>
+                      <div
+                        style="
+                          font-size: 0.75rem;
+                          color: var(--fd-text-tertiary);
+                        "
+                      >
+                        Submitted: Oct 18, 2024 · Reviewer: Dr. Sarah Mitchell
+                      </div>
+                    </div>
+                    <span class="fd-badge fd-badge-warning">Pending</span>
+                  </div>
+                  <p
+                    style="
+                      font-size: 0.8125rem;
+                      color: var(--fd-text-secondary);
+                      line-height: 1.5;
+                      margin-bottom: 0.75rem;
+                    "
+                  >
+                    Machine learning study assistant with automated note
+                    summarization and adaptive quiz generation.
+                  </p>
+                  <div class="d-flex flex-wrap gap-1 mb-3">
+                    <span class="fd-badge fd-badge-muted no-dot">Python</span>
+                    <span class="fd-badge fd-badge-muted no-dot"
+                      >TensorFlow</span
+                    >
+                    <span class="fd-badge fd-badge-muted no-dot">React</span>
+                    <span class="fd-badge fd-badge-muted no-dot">FastAPI</span>
+                  </div>
+                  <div
+                    class="d-flex align-items-center justify-content-between pt-2 border-top"
+                    style="border-color: var(--fd-border-light) !important"
+                  >
+                    <span
+                      style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                      ><i class="bi bi-stopwatch"></i> Waiting: ~6 days </span
+                    ><a
+                      href="../leader/project-proposals.html"
+                      class="btn-fd-secondary"
+                      style="padding: 0.35rem 0.8rem; font-size: 0.8rem"
+                      >View Proposal <i class="bi bi-arrow-right"></i
+                    ></a>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="card"
+                style="
+                  background: var(--fd-bg-card);
+                  border: 1px solid var(--fd-border);
+                  border-radius: var(--fd-radius-md);
+                  box-shadow: var(--fd-shadow-card);
+                "
+              >
+                <div
+                  class="card-header bg-transparent d-flex align-items-center justify-content-between"
+                  style="
+                    border-bottom: 1px solid var(--fd-border);
+                    padding: 1rem 1.25rem;
+                  "
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <i
+                      class="bi bi-calendar-event"
+                      style="color: var(--fd-accent); font-size: 1.1rem"
+                    ></i>
+                    <h6
+                      class="mb-0 fw-bold"
+                      style="color: var(--fd-text-primary)"
+                    >
+                      Upcoming Deadlines (14 Days)
+                    </h6>
+                  </div>
+                  <a
+                    href="../shared/calendar.html"
+                    class="btn-fd-ghost"
+                    style="padding: 0.25rem 0.6rem; font-size: 0.75rem"
+                    >Full Calendar <i class="bi bi-arrow-right"></i
+                  ></a>
+                </div>
+                <div
+                  class="card-body p-0"
+                  id="upcoming-deadlines-container"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="card mb-4"
+            style="
+              background: var(--fd-bg-card);
+              border: 1px solid var(--fd-border);
+              border-radius: var(--fd-radius-md);
+              box-shadow: var(--fd-shadow-card);
+            "
+          >
+            <div
+              class="card-header bg-transparent d-flex align-items-center justify-content-between"
+              style="
+                border-bottom: 1px solid var(--fd-border);
+                padding: 1rem 1.25rem;
+              "
+            >
+              <div class="d-flex align-items-center gap-2">
+                <i
+                  class="bi bi-people-fill"
+                  style="color: var(--fd-accent); font-size: 1.1rem"
+                ></i>
+                <h6 class="mb-0 fw-bold" style="color: var(--fd-text-primary)">
+                  Alpha Squad Members & Performance
+                </h6>
+              </div>
+              <a
+                href="../leader/team.html"
+                class="btn-fd-secondary"
+                style="padding: 0.35rem 0.8rem; font-size: 0.8rem"
+                >Manage Team & Invites <i class="bi bi-arrow-right"></i
+              ></a>
+            </div>
+            <div class="card-body p-3">
+              <div class="row g-3" id="team-members-grid"></div>
+            </div>
+          </div>
+          <div
+            class="card"
+            style="
+              background: var(--fd-bg-card);
+              border: 1px solid var(--fd-border);
+              border-radius: var(--fd-radius-md);
+              box-shadow: var(--fd-shadow-card);
+            "
+          >
+            <div
+              class="card-header bg-transparent d-flex align-items-center justify-content-between"
+              style="
+                border-bottom: 1px solid var(--fd-border);
+                padding: 1rem 1.25rem;
+              "
+            >
+              <div class="d-flex align-items-center gap-2">
+                <i
+                  class="bi bi-activity"
+                  style="color: var(--fd-accent); font-size: 1.1rem"
+                ></i>
+                <h6 class="mb-0 fw-bold" style="color: var(--fd-text-primary)">
+                  Recent Team & Project Activity
+                </h6>
+              </div>
+              <span
+                class="fd-badge fd-badge-muted no-dot"
+                id="activity-count-badge"
+                >8 items</span
+              >
+            </div>
+            <div class="card-body p-3" id="dashboard-activity-list"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="fd-search-overlay" class="fd-search-overlay">
+      <div class="fd-search-box">
+        <div class="fd-search-input-row">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            id="fd-search-input"
+            placeholder="Search projects, tasks, people..."
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="fd-search-results" class="fd-search-results"></div>
+        <div class="fd-search-footer">
+          <span><span class="fd-search-shortcut">↑↓</span> Navigate</span>
+          <span><span class="fd-search-shortcut">↵</span> Open</span>
+          <span><span class="fd-search-shortcut">Esc</span> Close</span>
+        </div>
+      </div>
+    </div>
+    <div id="fd-confirm-overlay" class="fd-confirm-overlay"></div>
+    <div id="fd-toast-container"></div>
+    <div id="modal-create-task" class="fd-modal-overlay">
+      <div class="fd-modal fd-modal-lg">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-plus-circle-fill"></i> <span>Create New Task</span>
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-create-task"
+          >
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+        <form id="form-create-task" onsubmit="handleCreateTask(event)">
+          <div class="fd-modal-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="fd-label"
+                  >Task Title
+                  <span style="color: var(--fd-error)">*</span></label
+                >
+                <input
+                  type="text"
+                  class="fd-input"
+                  id="task-title"
+                  placeholder="e.g. Implement user dashboard charts"
+                  required
+                />
+              </div>
+              <div class="col-12">
+                <label class="fd-label">Description</label>
+                <textarea
+                  class="fd-input"
+                  id="task-desc"
+                  rows="3"
+                  placeholder="Provide context, acceptance criteria, or technical notes..."
+                ></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="fd-label">Project</label>
+                <select class="fd-select" id="task-project" required>
+                  <option value="p1" selected="selected">
+                    FlowDesk Web Application (p1)
+                  </option>
+                  <option value="p2">
+                    AI-Powered Study Assistant (p2 - Pending)
+                  </option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="fd-label"
+                  >Assignee <span style="color: var(--fd-error)">*</span></label
+                >
+                <select class="fd-select" id="task-assignee" required>
+                  <option value="u2">Alex Rivera (Leader)</option>
+                  <option value="u5">Casey Thompson (Member)</option>
+                  <option value="u6">Riley Patel (Member)</option>
+                  <option value="u7">Taylor Brooks (Member)</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="fd-label">Priority</label>
+                <select class="fd-select" id="task-priority">
+                  <option value="critical">Critical</option>
+                  <option value="high" selected="selected">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="fd-label">Status Column</label>
+                <select class="fd-select" id="task-column">
+                  <option value="backlog">Backlog</option>
+                  <option value="todo" selected="selected">To Do</option>
+                  <option value="progress">In Progress</option>
+                  <option value="review">In Review</option>
+                  <option value="done">Done</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="fd-label">Due Date</label>
+                <input
+                  type="date"
+                  class="fd-input"
+                  id="task-due-date"
+                  value="2024-11-12"
+                />
+              </div>
+              <div class="col-12">
+                <label class="fd-label">Labels (comma-separated)</label>
+                <input
+                  type="text"
+                  class="fd-input"
+                  id="task-labels"
+                  placeholder="frontend, chart, api"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-create-task"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">
+              <i class="bi bi-check-lg"></i> Create Task
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="../assets/js/mock-data.js"></script>
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/forms.js"></script>
+    <script src="../assets/js/pages/leader-dashboard.js"></script>
+  </body>
+</html>

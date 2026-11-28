@@ -1,0 +1,194 @@
+.fd-public-body {
+  background-color: var(--fd-bg-primary);
+  overflow-x: hidden;
+}
+.fd-nav-spacer {
+  height: 68px;
+}
+.fd-feature-sidebar {
+  position: sticky;
+  top: 90px;
+  background: var(--fd-bg-card);
+  border: 1px solid var(--fd-border);
+  border-radius: var(--fd-radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--fd-shadow-sm);
+}
+.fd-feature-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--fd-radius);
+  color: var(--fd-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all var(--fd-transition-fast);
+  text-decoration: none;
+}
+.fd-feature-nav-link:hover {
+  background: var(--fd-bg-tertiary);
+  color: var(--fd-accent);
+}
+.fd-feature-nav-link.active {
+  background: var(--fd-accent-light);
+  color: var(--fd-accent);
+  font-weight: 600;
+}
+.fd-feature-detail-section {
+  scroll-margin-top: 100px;
+  background: var(--fd-bg-card);
+  border: 1px solid var(--fd-border);
+  border-radius: var(--fd-radius-lg);
+  padding: 2.25rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--fd-shadow-card);
+  transition:
+    border-color var(--fd-transition),
+    transform var(--fd-transition);
+}
+.fd-feature-detail-section:hover {
+  border-color: var(--fd-accent-mid);
+}
+.fd-core-badge {
+  background: var(--fd-grad-primary);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--fd-radius-full);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.fd-workflow-branch-card {
+  border-radius: var(--fd-radius-md);
+  padding: 1.5rem;
+  border: 1px solid var(--fd-border);
+  background: var(--fd-bg-card);
+  height: 100%;
+  transition:
+    transform var(--fd-transition),
+    box-shadow var(--fd-transition);
+}
+.fd-workflow-branch-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--fd-shadow-md);
+}
+.fd-step-connector {
+  width: 3px;
+  height: 36px;
+  background: var(--fd-border);
+  margin: 0 auto;
+}
+.fd-table-check {
+  color: var(--fd-success);
+  font-size: 1.15rem;
+}
+.fd-table-cross {
+  color: var(--fd-text-tertiary);
+  font-size: 1.15rem;
+}
+.fd-workflow-node {
+  background: var(--fd-bg-card);
+  border: 1px solid var(--fd-border);
+  border-radius: var(--fd-radius-md);
+  padding: 1.25rem;
+  position: relative;
+  transition: all var(--fd-transition);
+  height: 100%;
+}
+.fd-workflow-node:hover {
+  border-color: var(--fd-accent);
+  transform: translateY(-3px);
+  box-shadow: var(--fd-shadow-md);
+}
+.fd-workflow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fd-accent);
+  font-size: 1.5rem;
+}
+.fd-hero-mockup {
+  background: rgba(15, 22, 41, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--fd-radius-lg);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+  transition: transform var(--fd-transition);
+}
+.fd-hero-mockup:hover {
+  transform: translateY(-4px);
+}
+.fd-mockup-topbar {
+  background: rgba(0, 0, 0, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.fd-mockup-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.fd-mockup-dot.red {
+  background: #ef4444;
+}
+.fd-mockup-dot.yellow {
+  background: #f59e0b;
+}
+.fd-mockup-dot.green {
+  background: #10b981;
+}
+.fd-cta-band {
+  background: var(--fd-grad-hero);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--fd-radius-xl);
+}
+.fd-cta-band::before {
+  content: "";
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(
+    circle,
+    rgba(99, 102, 241, 0.3) 0,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.fd-about-card {
+  border-radius: var(--fd-radius-lg);
+  padding: 2rem;
+  border: 1px solid var(--fd-border);
+  background: var(--fd-bg-card);
+  height: 100%;
+  transition:
+    transform var(--fd-transition),
+    box-shadow var(--fd-transition);
+}
+.fd-about-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--fd-shadow-md);
+}
+.fd-public-footer {
+  background: var(--fd-bg-sidebar);
+  color: var(--fd-text-sidebar);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 4rem 0 2rem;
+}
+.fd-public-footer a {
+  color: var(--fd-text-sidebar);
+  transition: color var(--fd-transition-fast);
+  text-decoration: none;
+}
+.fd-public-footer a:hover {
+  color: #fff;
+}

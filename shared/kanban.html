@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kanban Board — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="../assets/css/responsive-enhancements.css" />
+  </head>
+  <body>
+    <div id="fd-sidebar-overlay" class="fd-sidebar-overlay"></div>
+    <div class="fd-app-shell">
+      <aside id="fd-sidebar" class="fd-sidebar">
+        <div class="fd-sidebar-brand">
+          <div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-sidebar-brand-text">FlowDesk</span>
+        </div>
+        <nav id="fd-sidebar-nav" class="fd-sidebar-nav"></nav>
+        <div class="fd-sidebar-footer">
+          <div class="fd-sidebar-user">
+            <div
+              class="fd-avatar fd-avatar-sm"
+              data-fd-user-avatar
+              style="background: var(--fd-grad-primary)"
+            >
+              U
+            </div>
+            <div class="fd-sidebar-user-info">
+              <div class="fd-sidebar-user-name" data-fd-user-name>
+                Loading...
+              </div>
+              <div class="fd-sidebar-user-role" data-fd-user-role>Role</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="fd-main">
+        <header class="fd-topbar">
+          <button class="fd-topbar-toggle" data-fd-sidebar-toggle>
+            <i class="bi bi-list"></i>
+          </button>
+          <div id="fd-breadcrumb" class="fd-breadcrumb"></div>
+          <div class="fd-topbar-search" data-fd-search-open>
+            <i class="bi bi-search"></i> <span>Search...</span>
+            <kbd>Ctrl+K</kbd>
+          </div>
+          <div class="fd-topbar-actions">
+            <button
+              class="fd-topbar-create"
+              data-fd-open-modal="modal-create-task"
+            >
+              <i class="bi bi-plus-lg"></i> <span>Create Task</span>
+            </button>
+            <button
+              class="fd-topbar-btn"
+              onclick="location.href = '../shared/notifications.html'"
+              style="position: relative"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="fd-notif-dot fd-notif-count"></span>
+            </button>
+            <button class="fd-theme-toggle fd-topbar-btn">
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="fd-dropdown">
+              <button
+                class="fd-topbar-profile"
+                data-fd-dropdown-toggle="profile-menu"
+              >
+                <div
+                  class="fd-avatar fd-avatar-sm fd-topbar-avatar"
+                  style="background: var(--fd-grad-primary)"
+                >
+                  U
+                </div>
+                <span class="fd-topbar-profile-name" data-fd-user-name
+                  >User</span
+                >
+                <i
+                  class="bi bi-chevron-down"
+                  style="font-size: 0.7rem; color: var(--fd-text-tertiary)"
+                ></i>
+              </button>
+              <div id="profile-menu" class="fd-dropdown-menu">
+                <div
+                  style="
+                    padding: 0.75rem 0.875rem;
+                    border-bottom: 1px solid var(--fd-border);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 0.875rem;
+                      font-weight: 600;
+                      color: var(--fd-text-primary);
+                    "
+                    data-fd-user-name
+                  >
+                    User Name
+                  </div>
+                  <div
+                    style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                    data-fd-user-email
+                  >
+                    email@example.com
+                  </div>
+                </div>
+                <a class="fd-dropdown-item" href="../shared/settings.html"
+                  ><i class="bi bi-gear"></i> Settings</a
+                >
+                <a class="fd-dropdown-item" href="../shared/my-progress.html"
+                  ><i class="bi bi-graph-up"></i> My Progress</a
+                >
+                <div class="fd-dropdown-divider"></div>
+                <div class="fd-dropdown-item" data-fd-reset-demo>
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Demo Data
+                </div>
+                <div class="fd-dropdown-divider"></div>
+                <a class="fd-dropdown-item danger" href="../login.html"
+                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
+                >
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="fd-page">
+          <div
+            class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3"
+          >
+            <div>
+              <h1 class="fd-page-title mb-1">
+                <i class="bi bi-kanban"></i> Kanban Board
+              </h1>
+              <p class="fd-page-subtitle mb-0">
+                Organize, prioritize, and track team tasks across workflow
+                phases with live drag-and-drop.
+              </p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <div class="fd-demo-banner">
+                <i class="bi bi-lightning-charge-fill"></i>
+                <span
+                  >Drag &amp; drop enabled — state syncs to localStorage</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="fd-card p-3 mb-4">
+            <div class="row g-2 align-items-center">
+              <div class="col-12 col-md-3">
+                <label
+                  class="form-label mb-1"
+                  style="
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: var(--fd-text-secondary);
+                  "
+                  >Project</label
+                >
+                <select
+                  id="kanban-project-filter"
+                  class="form-select form-select-sm"
+                  style="
+                    background: var(--fd-bg-primary);
+                    border-color: var(--fd-border);
+                    color: var(--fd-text-primary);
+                  "
+                >
+                  <option value="all">All Projects</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-3">
+                <label
+                  class="form-label mb-1"
+                  style="
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: var(--fd-text-secondary);
+                  "
+                  >Assignee</label
+                >
+                <select
+                  id="kanban-assignee-filter"
+                  class="form-select form-select-sm"
+                  style="
+                    background: var(--fd-bg-primary);
+                    border-color: var(--fd-border);
+                    color: var(--fd-text-primary);
+                  "
+                >
+                  <option value="all">All Assignees</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-2">
+                <label
+                  class="form-label mb-1"
+                  style="
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: var(--fd-text-secondary);
+                  "
+                  >Priority</label
+                >
+                <select
+                  id="kanban-priority-filter"
+                  class="form-select form-select-sm"
+                  style="
+                    background: var(--fd-bg-primary);
+                    border-color: var(--fd-border);
+                    color: var(--fd-text-primary);
+                  "
+                >
+                  <option value="all">All Priorities</option>
+                  <option value="critical">Critical</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  class="form-label mb-1"
+                  style="
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: var(--fd-text-secondary);
+                  "
+                  >Search</label
+                >
+                <div class="input-group input-group-sm">
+                  <span
+                    class="input-group-text"
+                    style="
+                      background: var(--fd-bg-primary);
+                      border-color: var(--fd-border);
+                      color: var(--fd-text-tertiary);
+                    "
+                    ><i class="bi bi-search"></i
+                  ></span>
+                  <input
+                    type="text"
+                    id="kanban-search"
+                    class="form-control form-control-sm"
+                    placeholder="Filter by task title or tag..."
+                    style="
+                      background: var(--fd-bg-primary);
+                      border-color: var(--fd-border);
+                      color: var(--fd-text-primary);
+                    "
+                  />
+                  <button
+                    class="btn btn-outline-secondary btn-sm"
+                    id="btn-clear-filters"
+                    title="Reset Filters"
+                    style="border-color: var(--fd-border)"
+                  >
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-kanban-board" id="kanban-board-container">
+            <div class="fd-kanban-column col-backlog" data-col="backlog">
+              <div class="fd-kanban-col-header">
+                <div class="fd-kanban-col-title">
+                  <i
+                    class="bi bi-inbox me-1"
+                    style="color: var(--fd-text-secondary)"
+                  ></i>
+                  Backlog
+                </div>
+                <span class="fd-kanban-col-count" id="count-backlog">0</span>
+              </div>
+              <div
+                class="fd-kanban-cards"
+                data-column="backlog"
+                id="cards-backlog"
+              ></div>
+              <button
+                class="fd-kanban-add-btn"
+                onclick="openCreateTaskModal('backlog')"
+              >
+                <i class="bi bi-plus-lg"></i> Add Task
+              </button>
+            </div>
+            <div class="fd-kanban-column col-todo" data-col="todo">
+              <div class="fd-kanban-col-header">
+                <div class="fd-kanban-col-title">
+                  <i
+                    class="bi bi-circle me-1"
+                    style="color: var(--fd-blue)"
+                  ></i>
+                  To Do
+                </div>
+                <span class="fd-kanban-col-count" id="count-todo">0</span>
+              </div>
+              <div
+                class="fd-kanban-cards"
+                data-column="todo"
+                id="cards-todo"
+              ></div>
+              <button
+                class="fd-kanban-add-btn"
+                onclick="openCreateTaskModal('todo')"
+              >
+                <i class="bi bi-plus-lg"></i> Add Task
+              </button>
+            </div>
+            <div class="fd-kanban-column col-progress" data-col="progress">
+              <div class="fd-kanban-col-header">
+                <div class="fd-kanban-col-title">
+                  <i
+                    class="bi bi-hourglass-split me-1"
+                    style="color: var(--fd-warning)"
+                  ></i>
+                  In Progress
+                </div>
+                <span class="fd-kanban-col-count" id="count-progress">0</span>
+              </div>
+              <div
+                class="fd-kanban-cards"
+                data-column="progress"
+                id="cards-progress"
+              ></div>
+              <button
+                class="fd-kanban-add-btn"
+                onclick="openCreateTaskModal('progress')"
+              >
+                <i class="bi bi-plus-lg"></i> Add Task
+              </button>
+            </div>
+            <div class="fd-kanban-column col-review" data-col="review">
+              <div class="fd-kanban-col-header">
+                <div class="fd-kanban-col-title">
+                  <i class="bi bi-eye me-1" style="color: var(--fd-violet)"></i>
+                  In Review
+                </div>
+                <span class="fd-kanban-col-count" id="count-review">0</span>
+              </div>
+              <div
+                class="fd-kanban-cards"
+                data-column="review"
+                id="cards-review"
+              ></div>
+              <button
+                class="fd-kanban-add-btn"
+                onclick="openCreateTaskModal('review')"
+              >
+                <i class="bi bi-plus-lg"></i> Add Task
+              </button>
+            </div>
+            <div class="fd-kanban-column col-done" data-col="done">
+              <div class="fd-kanban-col-header">
+                <div class="fd-kanban-col-title">
+                  <i
+                    class="bi bi-check2-circle me-1"
+                    style="color: var(--fd-success)"
+                  ></i>
+                  Done
+                </div>
+                <span class="fd-kanban-col-count" id="count-done">0</span>
+              </div>
+              <div
+                class="fd-kanban-cards"
+                data-column="done"
+                id="cards-done"
+              ></div>
+              <button
+                class="fd-kanban-add-btn"
+                onclick="openCreateTaskModal('done')"
+              >
+                <i class="bi bi-plus-lg"></i> Add Task
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="fd-search-overlay" class="fd-search-overlay">
+      <div class="fd-search-box">
+        <div class="fd-search-input-row">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            id="fd-search-input"
+            placeholder="Search projects, tasks, people..."
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="fd-search-results" class="fd-search-results"></div>
+        <div class="fd-search-footer">
+          <span><span class="fd-search-shortcut">↑↓</span> Navigate</span>
+          <span><span class="fd-search-shortcut">↵</span> Open</span>
+          <span><span class="fd-search-shortcut">Esc</span> Close</span>
+        </div>
+      </div>
+    </div>
+    <div id="fd-confirm-overlay" class="fd-confirm-overlay"></div>
+    <div id="fd-toast-container"></div>
+    <div id="modal-create-task" class="fd-modal-overlay">
+      <div class="fd-modal">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-plus-circle-fill"></i> Create New Task
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-create-task"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <form id="form-create-task">
+          <div class="fd-modal-body">
+            <div class="mb-3">
+              <label
+                class="form-label"
+                style="font-weight: 600; font-size: 0.8125rem"
+                >Task Title <span style="color: var(--fd-error)">*</span></label
+              >
+              <input
+                type="text"
+                id="task-create-title"
+                class="form-control"
+                placeholder="e.g. Implement OAuth login"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label
+                class="form-label"
+                style="font-weight: 600; font-size: 0.8125rem"
+                >Description</label
+              >
+              <textarea
+                id="task-create-desc"
+                class="form-control"
+                rows="3"
+                placeholder="Add detailed requirements, acceptance criteria, or context..."
+              ></textarea>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Project <span style="color: var(--fd-error)">*</span></label
+                >
+                <select
+                  id="task-create-project"
+                  class="form-select"
+                  required
+                ></select>
+              </div>
+              <div class="col-6">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Column / Phase</label
+                >
+                <select id="task-create-column" class="form-select">
+                  <option value="backlog">Backlog</option>
+                  <option value="todo">To Do</option>
+                  <option value="progress">In Progress</option>
+                  <option value="review">In Review</option>
+                  <option value="done">Done</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Assignee</label
+                >
+                <select id="task-create-assignee" class="form-select"></select>
+              </div>
+              <div class="col-6">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Priority</label
+                >
+                <select id="task-create-priority" class="form-select">
+                  <option value="medium" selected="selected">Medium</option>
+                  <option value="low">Low</option>
+                  <option value="high">High</option>
+                  <option value="critical">Critical</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Due Date</label
+                >
+                <input type="date" id="task-create-due" class="form-control" />
+              </div>
+              <div class="col-6">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Labels (comma-separated)</label
+                >
+                <input
+                  type="text"
+                  id="task-create-labels"
+                  class="form-control"
+                  placeholder="frontend, auth"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-create-task"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">Create Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-task-detail" class="fd-modal-overlay">
+      <div class="fd-modal fd-modal-lg">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title" id="task-detail-title-display">
+            <i class="bi bi-card-checklist"></i> Task Details
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-task-detail"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <form id="form-edit-task">
+          <input type="hidden" id="task-detail-id" />
+          <div class="fd-modal-body">
+            <div
+              class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom"
+            >
+              <div
+                id="task-detail-badges"
+                class="d-flex align-items-center gap-2"
+              ></div>
+              <div
+                style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                id="task-detail-id-label"
+              ></div>
+            </div>
+            <div class="mb-3">
+              <label
+                class="form-label"
+                style="font-weight: 600; font-size: 0.8125rem"
+                >Title</label
+              >
+              <input
+                type="text"
+                id="task-detail-title"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label
+                class="form-label"
+                style="font-weight: 600; font-size: 0.8125rem"
+                >Description</label
+              >
+              <textarea
+                id="task-detail-desc"
+                class="form-control"
+                rows="3"
+              ></textarea>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Project</label
+                >
+                <select id="task-detail-project" class="form-select"></select>
+              </div>
+              <div class="col-md-6">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Column</label
+                >
+                <select id="task-detail-column" class="form-select">
+                  <option value="backlog">Backlog</option>
+                  <option value="todo">To Do</option>
+                  <option value="progress">In Progress</option>
+                  <option value="review">In Review</option>
+                  <option value="done">Done</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Assignee</label
+                >
+                <select id="task-detail-assignee" class="form-select"></select>
+              </div>
+              <div class="col-md-4">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Priority</label
+                >
+                <select id="task-detail-priority" class="form-select">
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="critical">Critical</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label
+                  class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem"
+                  >Due Date</label
+                >
+                <input type="date" id="task-detail-due" class="form-control" />
+              </div>
+            </div>
+            <div class="mb-3">
+              <label
+                class="form-label"
+                style="font-weight: 600; font-size: 0.8125rem"
+                >Labels</label
+              >
+              <input
+                type="text"
+                id="task-detail-labels"
+                class="form-control"
+                placeholder="comma-separated"
+              />
+            </div>
+          </div>
+          <div class="fd-modal-footer d-flex justify-content-between">
+            <button type="button" class="btn-fd-danger" id="btn-delete-task">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn-fd-secondary"
+                data-fd-close-modal="modal-task-detail"
+              >
+                Cancel
+              </button>
+              <button type="submit" class="btn-fd-primary">Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="../assets/js/mock-data.js"></script>
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/forms.js"></script>
+    <script src="../assets/js/pages/shared-kanban.js"></script>
+  </body>
+</html>

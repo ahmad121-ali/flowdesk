@@ -1,0 +1,134 @@
+body,
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.fd-app-shell {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+.fd-main {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1;
+  transition: margin-left var(--fd-transition);
+}
+.fd-page {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+@media (max-width: 991px) {
+  .fd-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    width: 280px !important;
+    max-width: 85vw !important;
+    transform: translateX(-100%) !important;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    z-index: 1050 !important;
+    box-shadow: none !important;
+  }
+  .fd-sidebar.mobile-open {
+    transform: translateX(0) !important;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.7) !important;
+  }
+  .fd-sidebar-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(15, 23, 42, 0.65) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    z-index: 1040 !important;
+    display: none !important;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .fd-sidebar-overlay.visible {
+    display: block !important;
+    opacity: 1 !important;
+  }
+  .fd-main,
+  .fd-sidebar.collapsed ~ .fd-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+  .fd-topbar {
+    width: 100% !important;
+    padding: 0 1rem !important;
+  }
+  .btn-fd-ghost,
+  .btn-fd-primary,
+  .btn-fd-secondary,
+  .fd-sidebar-item,
+  .fd-topbar-btn,
+  button {
+    min-height: 42px;
+  }
+}
+@media (max-width: 767px) {
+  .fd-page {
+    padding: 1rem 0.875rem !important;
+  }
+  .fd-page-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+  .fd-page-header > div:last-child {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .fd-table-container,
+  .fd-table-wrapper {
+    width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .fd-modal,
+  .fd-modal-box {
+    width: 95% !important;
+    max-width: 95% !important;
+    margin: 1rem auto !important;
+    max-height: 90vh !important;
+  }
+  .fd-stat-card {
+    padding: 1rem !important;
+  }
+  .fd-stat-value {
+    font-size: 1.5rem !important;
+  }
+  .fd-kanban-board {
+    display: flex !important;
+    gap: 0.875rem !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 1rem;
+  }
+  .fd-kanban-column {
+    flex: 0 0 85vw !important;
+    max-width: 85vw !important;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 480px) {
+  .fd-topbar-profile-name,
+  .fd-topbar-search {
+    display: none !important;
+  }
+  .fd-topbar-actions {
+    gap: 0.25rem !important;
+  }
+}

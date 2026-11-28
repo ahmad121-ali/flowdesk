@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Users — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="../assets/css/responsive-enhancements.css" />
+  </head>
+  <body>
+    <div id="fd-sidebar-overlay" class="fd-sidebar-overlay"></div>
+    <div class="fd-app-shell">
+      <aside id="fd-sidebar" class="fd-sidebar">
+        <div class="fd-sidebar-brand">
+          <div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-sidebar-brand-text">FlowDesk</span>
+        </div>
+        <nav id="fd-sidebar-nav" class="fd-sidebar-nav"></nav>
+        <div class="fd-sidebar-footer">
+          <div class="fd-sidebar-user">
+            <div
+              class="fd-avatar fd-avatar-sm"
+              data-fd-user-avatar
+              style="background: var(--fd-grad-primary)"
+            >
+              U
+            </div>
+            <div class="fd-sidebar-user-info">
+              <div class="fd-sidebar-user-name" data-fd-user-name>
+                Loading...
+              </div>
+              <div class="fd-sidebar-user-role" data-fd-user-role>Role</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="fd-main">
+        <header class="fd-topbar">
+          <button class="fd-topbar-toggle" data-fd-sidebar-toggle>
+            <i class="bi bi-list"></i>
+          </button>
+          <div id="fd-breadcrumb" class="fd-breadcrumb"></div>
+          <div class="fd-topbar-search" data-fd-search-open>
+            <i class="bi bi-search"></i> <span>Search...</span>
+            <kbd>Ctrl+K</kbd>
+          </div>
+          <div class="fd-topbar-actions">
+            <button
+              class="fd-topbar-create"
+              data-fd-open-modal="modal-invite-user"
+            >
+              <i class="bi bi-person-plus"></i> <span>Invite User</span>
+            </button>
+            <button
+              class="fd-topbar-btn"
+              onclick="location.href = '../shared/notifications.html'"
+              style="position: relative"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="fd-notif-dot fd-notif-count"></span>
+            </button>
+            <button class="fd-theme-toggle fd-topbar-btn">
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="fd-dropdown">
+              <button
+                class="fd-topbar-profile"
+                data-fd-dropdown-toggle="profile-menu"
+              >
+                <div
+                  class="fd-avatar fd-avatar-sm fd-topbar-avatar"
+                  style="background: var(--fd-grad-primary)"
+                >
+                  U
+                </div>
+                <span class="fd-topbar-profile-name" data-fd-user-name
+                  >User</span
+                >
+                <i
+                  class="bi bi-chevron-down"
+                  style="font-size: 0.7rem; color: var(--fd-text-tertiary)"
+                ></i>
+              </button>
+              <div id="profile-menu" class="fd-dropdown-menu">
+                <div
+                  style="
+                    padding: 0.75rem 0.875rem;
+                    border-bottom: 1px solid var(--fd-border);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 0.875rem;
+                      font-weight: 600;
+                      color: var(--fd-text-primary);
+                    "
+                    data-fd-user-name
+                  >
+                    User Name
+                  </div>
+                  <div
+                    style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                    data-fd-user-email
+                  >
+                    email@example.com
+                  </div>
+                </div>
+                <a class="fd-dropdown-item" href="../shared/settings.html"
+                  ><i class="bi bi-gear"></i> Settings</a
+                >
+                <a class="fd-dropdown-item" href="../shared/my-progress.html"
+                  ><i class="bi bi-graph-up"></i> My Progress</a
+                >
+                <div class="fd-dropdown-divider"></div>
+                <div class="fd-dropdown-item" data-fd-reset-demo>
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Demo Data
+                </div>
+                <div class="fd-dropdown-divider"></div>
+                <a class="fd-dropdown-item danger" href="../login.html"
+                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
+                >
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="fd-page">
+          <div
+            class="fd-page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+          >
+            <div>
+              <h1 class="fd-page-title">
+                <i class="bi bi-people-fill"></i> User Directory & Access
+                Management
+              </h1>
+              <p class="fd-page-subtitle">
+                Manage faculty, team leaders, and student members across
+                academic computer science and IT tracks.
+              </p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn-fd-secondary" onclick="exportUsersCSV()">
+                <i class="bi bi-download"></i> Export Roster
+              </button>
+              <button
+                class="btn-fd-primary"
+                data-fd-open-modal="modal-invite-user"
+              >
+                <i class="bi bi-person-plus-fill"></i> Add User
+              </button>
+            </div>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-xl-2 col-md-4 col-sm-6">
+              <div class="fd-stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon primary">
+                    <i class="bi bi-people"></i>
+                  </div>
+                  <span class="fd-badge fd-badge-primary">All</span>
+                </div>
+                <div class="fd-stat-value" id="count-total">10</div>
+                <div class="fd-stat-label">Total Users</div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+              <div class="fd-stat-card warning">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon warning">
+                    <i class="bi bi-star-fill"></i>
+                  </div>
+                  <span class="fd-badge fd-badge-warning">Leads</span>
+                </div>
+                <div class="fd-stat-value text-warning-fd" id="count-leaders">
+                  3
+                </div>
+                <div class="fd-stat-label">Team Leaders</div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+              <div class="fd-stat-card violet">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon violet">
+                    <i class="bi bi-person-badge"></i>
+                  </div>
+                  <span class="fd-badge fd-badge-violet">Students</span>
+                </div>
+                <div
+                  class="fd-stat-value"
+                  style="color: var(--fd-violet)"
+                  id="count-members"
+                >
+                  6
+                </div>
+                <div class="fd-stat-label">Members</div>
+              </div>
+            </div>
+            <div class="col-xl-3 col-md-6 col-sm-6">
+              <div class="fd-stat-card success">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon success">
+                    <i class="bi bi-check-circle"></i>
+                  </div>
+                  <span class="fd-stat-trend up"
+                    ><i class="bi bi-arrow-up-short"></i> Active</span
+                  >
+                </div>
+                <div class="fd-stat-value text-success-fd" id="count-active">
+                  9
+                </div>
+                <div class="fd-stat-label">Active Accounts</div>
+              </div>
+            </div>
+            <div class="col-xl-3 col-md-6 col-sm-6">
+              <div class="fd-stat-card danger">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="fd-stat-icon danger">
+                    <i class="bi bi-slash-circle"></i>
+                  </div>
+                  <span class="fd-badge fd-badge-danger no-dot">Suspended</span>
+                </div>
+                <div class="fd-stat-value text-danger-fd" id="count-inactive">
+                  1
+                </div>
+                <div class="fd-stat-label">Inactive Accounts</div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-card p-3 mb-4">
+            <div class="row g-2 align-items-center">
+              <div class="col-lg-4 col-md-5">
+                <div class="position-relative">
+                  <i
+                    class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"
+                  ></i>
+                  <input
+                    type="text"
+                    class="fd-input ps-5"
+                    id="user-search"
+                    placeholder="Search name, email, department..."
+                    oninput="renderUsersTable()"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-3 col-6">
+                <select
+                  class="fd-select"
+                  id="user-role-filter"
+                  onchange="renderUsersTable()"
+                >
+                  <option value="all">All Roles</option>
+                  <option value="teacher">Teachers / Faculty</option>
+                  <option value="leader">Team Leaders</option>
+                  <option value="member">Student Members</option>
+                </select>
+              </div>
+              <div class="col-lg-3 col-md-3 col-6">
+                <select
+                  class="fd-select"
+                  id="user-status-filter"
+                  onchange="renderUsersTable()"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active Accounts</option>
+                  <option value="inactive">Suspended / Inactive</option>
+                </select>
+              </div>
+              <div class="col-lg-2 col-md-1 text-lg-end">
+                <button class="btn-fd-ghost w-100" onclick="resetUserFilters()">
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="fd-table-container mb-4">
+            <div
+              class="p-3 border-bottom d-flex align-items-center justify-content-between"
+            >
+              <div class="fd-section-title m-0">
+                <i class="bi bi-table"></i> Enrolled Users Directory
+              </div>
+              <span class="text-muted" style="font-size: 0.8rem"
+                >Click row to open student dossier</span
+              >
+            </div>
+            <div class="fd-table-wrapper">
+              <table class="fd-table">
+                <thead>
+                  <tr>
+                    <th>User Profile</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Assigned Team</th>
+                    <th>Status</th>
+                    <th>Joined Date</th>
+                    <th class="text-end" style="min-width: 130px">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="fd-search-overlay" class="fd-search-overlay">
+      <div class="fd-search-box">
+        <div class="fd-search-input-row">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            id="fd-search-input"
+            placeholder="Search projects, tasks, people..."
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="fd-search-results" class="fd-search-results"></div>
+        <div class="fd-search-footer">
+          <span><span class="fd-search-shortcut">↑↓</span> Navigate</span>
+          <span><span class="fd-search-shortcut">↵</span> Open</span>
+          <span><span class="fd-search-shortcut">Esc</span> Close</span>
+        </div>
+      </div>
+    </div>
+    <div id="fd-confirm-overlay" class="fd-confirm-overlay"></div>
+    <div id="fd-toast-container"></div>
+    <div id="drawer-user-details" class="fd-drawer-overlay">
+      <div class="fd-drawer" style="width: 520px; max-width: 92vw">
+        <div class="fd-drawer-header">
+          <div class="fd-drawer-title d-flex align-items-center gap-2">
+            <i class="bi bi-person-lines-fill text-accent"></i> User Profile
+            Dossier
+          </div>
+          <button class="fd-modal-close" onclick="closeUserDrawer()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="fd-drawer-body" id="drawer-user-content"></div>
+        <div
+          class="fd-drawer-footer justify-content-between align-items-center"
+          id="drawer-user-footer"
+        ></div>
+      </div>
+    </div>
+    <div id="modal-change-role" class="fd-modal-overlay">
+      <div class="fd-modal">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-shield-lock text-accent"></i> Change User Role
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-change-role"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <form id="form-change-role" onsubmit="submitRoleChange(event)">
+          <input type="hidden" id="role-modal-user-id" />
+          <div class="fd-modal-body">
+            <div
+              class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3"
+              style="font-size: 0.85rem"
+            >
+              <i class="bi bi-info-circle-fill"></i>
+              <span
+                >Demo Mode — Local role switch will update permissions and
+                sidebar options immediately.</span
+              >
+            </div>
+            <div class="mb-3">
+              <label class="fd-label">User</label>
+              <div
+                id="role-modal-user-name"
+                class="fw-bold"
+                style="color: var(--fd-text-primary)"
+              ></div>
+            </div>
+            <div class="fd-form-group">
+              <label class="fd-label"
+                >Assign New Role <span class="text-danger">*</span></label
+              >
+              <select class="fd-select" id="role-modal-select" required>
+                <option value="member">Student Member</option>
+                <option value="leader">Team Leader</option>
+                <option value="teacher">Teacher / Instructor</option>
+              </select>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-change-role"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">Save Role</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-invite-user" class="fd-modal-overlay">
+      <div class="fd-modal">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-person-plus text-accent"></i> Enroll New User
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-invite-user"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <form id="form-invite-user" onsubmit="submitInviteUser(event)">
+          <div class="fd-modal-body">
+            <div class="fd-form-group">
+              <label class="fd-label"
+                >Full Name <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="fd-input"
+                id="invite-name"
+                placeholder="e.g. Jordan Vance"
+                required
+              />
+            </div>
+            <div class="fd-form-group">
+              <label class="fd-label"
+                >Academic Email <span class="text-danger">*</span></label
+              >
+              <input
+                type="email"
+                class="fd-input"
+                id="invite-email"
+                placeholder="jordan.vance@university.edu"
+                required
+              />
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label">Department</label>
+                  <select class="fd-select" id="invite-dept">
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Information Technology">
+                      Information Technology
+                    </option>
+                    <option value="Software Engineering">
+                      Software Engineering
+                    </option>
+                    <option value="Data Science">Data Science</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label">Initial Role</label>
+                  <select class="fd-select" id="invite-role">
+                    <option value="member">Student Member</option>
+                    <option value="leader">Team Leader</option>
+                    <option value="teacher">Faculty Teacher</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-invite-user"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">
+              Send Enrollment
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="../assets/js/mock-data.js"></script>
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/forms.js"></script>
+    <script src="../assets/js/pages/admin-users.js"></script>
+  </body>
+</html>

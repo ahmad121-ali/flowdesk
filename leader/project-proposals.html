@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Project Proposals — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="../assets/css/responsive-enhancements.css" />
+  </head>
+  <body>
+    <div id="fd-sidebar-overlay" class="fd-sidebar-overlay"></div>
+    <div class="fd-app-shell">
+      <aside id="fd-sidebar" class="fd-sidebar">
+        <div class="fd-sidebar-brand">
+          <div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-sidebar-brand-text">FlowDesk</span>
+        </div>
+        <nav id="fd-sidebar-nav" class="fd-sidebar-nav"></nav>
+        <div class="fd-sidebar-footer">
+          <div class="fd-sidebar-user">
+            <div
+              class="fd-avatar fd-avatar-sm"
+              data-fd-user-avatar
+              style="background: var(--fd-grad-primary)"
+            >
+              U
+            </div>
+            <div class="fd-sidebar-user-info">
+              <div class="fd-sidebar-user-name" data-fd-user-name>
+                Loading...
+              </div>
+              <div class="fd-sidebar-user-role" data-fd-user-role>Role</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="fd-main">
+        <header class="fd-topbar">
+          <button
+            class="fd-topbar-toggle"
+            data-fd-sidebar-toggle
+            aria-label="Toggle sidebar"
+          >
+            <i class="bi bi-list"></i>
+          </button>
+          <div id="fd-breadcrumb" class="fd-breadcrumb"></div>
+          <div class="fd-topbar-search" data-fd-search-open>
+            <i class="bi bi-search"></i> <span>Search...</span>
+            <kbd>Ctrl+K</kbd>
+          </div>
+          <div class="fd-topbar-actions">
+            <button
+              class="fd-topbar-create"
+              onclick="switchTab('tab-submit-new')"
+            >
+              <i class="bi bi-plus-lg"></i> <span>New Proposal</span>
+            </button>
+            <button
+              class="fd-topbar-btn"
+              onclick="location.href = '../shared/notifications.html'"
+              style="position: relative"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="fd-notif-dot fd-notif-count"></span>
+            </button>
+            <button class="fd-theme-toggle fd-topbar-btn">
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="fd-dropdown">
+              <button
+                class="fd-topbar-profile"
+                data-fd-dropdown-toggle="profile-menu"
+              >
+                <div
+                  class="fd-avatar fd-avatar-sm fd-topbar-avatar"
+                  style="background: var(--fd-grad-primary)"
+                >
+                  AR
+                </div>
+                <span class="fd-topbar-profile-name" data-fd-user-name
+                  >Alex Rivera</span
+                >
+                <i
+                  class="bi bi-chevron-down"
+                  style="font-size: 0.7rem; color: var(--fd-text-tertiary)"
+                ></i>
+              </button>
+              <div id="profile-menu" class="fd-dropdown-menu">
+                <div
+                  style="
+                    padding: 0.75rem 0.875rem;
+                    border-bottom: 1px solid var(--fd-border);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 0.875rem;
+                      font-weight: 600;
+                      color: var(--fd-text-primary);
+                    "
+                    data-fd-user-name
+                  >
+                    Alex Rivera
+                  </div>
+                  <div
+                    style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                    data-fd-user-email
+                  >
+                    alex.rivera@student.edu
+                  </div>
+                </div>
+                <a class="fd-dropdown-item" href="../shared/settings.html"
+                  ><i class="bi bi-gear"></i> Settings</a
+                >
+                <a class="fd-dropdown-item" href="../shared/my-progress.html"
+                  ><i class="bi bi-graph-up"></i> My Progress</a
+                >
+                <div class="fd-dropdown-divider"></div>
+                <div class="fd-dropdown-item" data-fd-reset-demo>
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Demo Data
+                </div>
+                <div class="fd-dropdown-divider"></div>
+                <a class="fd-dropdown-item danger" href="../login.html"
+                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
+                >
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="fd-page">
+          <div class="fd-demo-banner">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div style="flex: 1">
+              <strong>Demonstration Mode:</strong> Project proposals submitted
+              here enter the instructor queue. Approval actions taken in Teacher
+              Mode will update project statuses in real time.
+            </div>
+            <span class="fd-badge fd-badge-muted no-dot">Live Demo</span>
+          </div>
+          <div
+            class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+          >
+            <div>
+              <h1 class="fd-page-title mb-1">
+                <i class="bi bi-send-fill"></i> Project Proposals
+              </h1>
+              <p class="fd-page-subtitle mb-0">
+                Submit capstone project ideas, track teacher approval queues, or
+                adopt pre-approved project topics.
+              </p>
+            </div>
+            <div class="d-flex gap-2">
+              <button
+                class="btn-fd-primary"
+                onclick="switchTab('tab-submit-new')"
+              >
+                <i class="bi bi-file-earmark-plus"></i> Submit New Proposal
+              </button>
+            </div>
+          </div>
+          <div class="fd-tabs" id="proposals-tabs">
+            <button
+              class="fd-tab active"
+              data-fd-tab="tab-my-proposals"
+              id="tab-btn-my-proposals"
+            >
+              <i class="bi bi-folder-check"></i> My Proposals
+              <span class="fd-tab-count" id="my-proposals-count">3</span>
+            </button>
+            <button
+              class="fd-tab"
+              data-fd-tab="tab-submit-new"
+              id="tab-btn-submit-new"
+            >
+              <i class="bi bi-pencil-square"></i> Submit New
+            </button>
+            <button
+              class="fd-tab"
+              data-fd-tab="tab-available"
+              id="tab-btn-available"
+            >
+              <i class="bi bi-collection"></i> Available Projects
+              <span class="fd-tab-count">4</span>
+            </button>
+          </div>
+          <div class="fd-tab-content active" id="tab-my-proposals">
+            <div class="d-flex flex-column gap-4" id="my-proposals-list"></div>
+          </div>
+          <div class="fd-tab-content" id="tab-submit-new">
+            <div
+              class="card"
+              style="
+                background: var(--fd-bg-card);
+                border: 1px solid var(--fd-border);
+                border-radius: var(--fd-radius-md);
+                box-shadow: var(--fd-shadow-card);
+                max-width: 860px;
+              "
+            >
+              <div
+                class="card-header bg-transparent p-4 border-bottom"
+                style="border-color: var(--fd-border) !important"
+              >
+                <h5 class="fw-bold mb-1" style="color: var(--fd-text-primary)">
+                  Submit Capstone Project Proposal
+                </h5>
+                <p class="text-muted-fd mb-0" style="font-size: 0.875rem">
+                  All proposals are reviewed by Course Instructor (Dr. Sarah
+                  Mitchell). Please provide clear objectives, scope, and
+                  technology stack.
+                </p>
+              </div>
+              <div class="card-body p-4">
+                <form
+                  id="form-submit-proposal"
+                  onsubmit="handleProposalSubmit(event)"
+                >
+                  <div class="row g-3">
+                    <div class="col-md-8">
+                      <label class="fd-label"
+                        >Project Title
+                        <span style="color: var(--fd-error)">*</span></label
+                      >
+                      <input
+                        type="text"
+                        class="fd-input"
+                        id="prop-title"
+                        placeholder="e.g. Real-Time Collaborative Canvas"
+                        required
+                      />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="fd-label"
+                        >Category
+                        <span style="color: var(--fd-error)">*</span></label
+                      >
+                      <select class="fd-select" id="prop-category" required>
+                        <option value="Web Development" selected="selected">
+                          Web Development
+                        </option>
+                        <option value="Artificial Intelligence">
+                          Artificial Intelligence
+                        </option>
+                        <option value="Mobile Web">Mobile Web</option>
+                        <option value="Information Systems">
+                          Information Systems
+                        </option>
+                        <option value="Blockchain">Blockchain</option>
+                        <option value="Cloud Computing">Cloud Computing</option>
+                        <option value="Cyber Security">Cyber Security</option>
+                        <option value="Education Technology">
+                          Education Technology
+                        </option>
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <label class="fd-label"
+                        >Problem Statement
+                        <span style="color: var(--fd-error)">*</span></label
+                      >
+                      <textarea
+                        class="fd-input"
+                        id="prop-problem"
+                        rows="3"
+                        placeholder="Describe the background problem, target audience, and why this project is valuable..."
+                        required
+                      ></textarea>
+                    </div>
+                    <div class="col-12">
+                      <label class="fd-label"
+                        >Key Objectives (one per line)
+                        <span style="color: var(--fd-error)">*</span></label
+                      >
+                      <textarea
+                        class="fd-input"
+                        id="prop-objectives"
+                        rows="3"
+                        placeholder="1. Design responsive frontend&#10;2. Implement WebSocket synchronization&#10;3. Integrate persistent cloud storage"
+                        required
+                      ></textarea>
+                    </div>
+                    <div class="col-12">
+                      <label class="fd-label"
+                        >Technologies Used (comma or newline separated)
+                        <span style="color: var(--fd-error)">*</span></label
+                      >
+                      <input
+                        type="text"
+                        class="fd-input"
+                        id="prop-technologies"
+                        placeholder="e.g. React, Node.js, WebSockets, PostgreSQL, Docker"
+                        required
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="fd-label">Proposed Team Members</label>
+                      <div
+                        class="p-3"
+                        style="
+                          background: var(--fd-bg-primary);
+                          border: 1px solid var(--fd-border);
+                          border-radius: var(--fd-radius);
+                        "
+                      >
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="m-u2"
+                            checked="checked"
+                            disabled="disabled"
+                          />
+                          <label
+                            class="form-check-label"
+                            for="m-u2"
+                            style="font-size: 0.875rem"
+                            >Alex Rivera (Leader)</label
+                          >
+                        </div>
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="m-u5"
+                            checked="checked"
+                          />
+                          <label
+                            class="form-check-label"
+                            for="m-u5"
+                            style="font-size: 0.875rem"
+                            >Casey Thompson (Full-Stack)</label
+                          >
+                        </div>
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="m-u6"
+                            checked="checked"
+                          />
+                          <label
+                            class="form-check-label"
+                            for="m-u6"
+                            style="font-size: 0.875rem"
+                            >Riley Patel (Frontend)</label
+                          >
+                        </div>
+                        <div class="form-check">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="m-u7"
+                            checked="checked"
+                          />
+                          <label
+                            class="form-check-label"
+                            for="m-u7"
+                            style="font-size: 0.875rem"
+                            >Taylor Brooks (UI/UX)</label
+                          >
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="fd-label"
+                        >Target Completion Date
+                        <span style="color: var(--fd-error)">*</span></label
+                      >
+                      <input
+                        type="date"
+                        class="fd-input"
+                        id="prop-due-date"
+                        value="2025-02-28"
+                        required
+                      />
+                      <div
+                        style="
+                          font-size: 0.75rem;
+                          color: var(--fd-text-tertiary);
+                          margin-top: 0.4rem;
+                        "
+                      >
+                        Expected project delivery aligns with Semester 2 final
+                        review.
+                      </div>
+                    </div>
+                    <div
+                      class="col-12 pt-3 border-top"
+                      style="border-color: var(--fd-border) !important"
+                    >
+                      <div class="d-flex justify-content-end gap-2">
+                        <button
+                          type="button"
+                          class="btn-fd-secondary"
+                          onclick="switchTab('tab-my-proposals')"
+                        >
+                          Cancel
+                        </button>
+                        <button type="submit" class="btn-fd-primary">
+                          <i class="bi bi-send-fill"></i> Submit Proposal for
+                          Review
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="fd-tab-content" id="tab-available">
+            <div class="row g-4" id="available-projects-grid"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="fd-search-overlay" class="fd-search-overlay">
+      <div class="fd-search-box">
+        <div class="fd-search-input-row">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            id="fd-search-input"
+            placeholder="Search projects, tasks, people..."
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="fd-search-results" class="fd-search-results"></div>
+        <div class="fd-search-footer">
+          <span><span class="fd-search-shortcut">↑↓</span> Navigate</span>
+          <span><span class="fd-search-shortcut">↵</span> Open</span>
+          <span><span class="fd-search-shortcut">Esc</span> Close</span>
+        </div>
+      </div>
+    </div>
+    <div id="fd-confirm-overlay" class="fd-confirm-overlay"></div>
+    <div id="fd-toast-container"></div>
+    <div id="modal-revise-proposal" class="fd-modal-overlay">
+      <div class="fd-modal fd-modal-lg">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-arrow-counterclockwise"></i>
+            <span>Revise & Resubmit Proposal</span>
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-revise-proposal"
+          >
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+        <form
+          id="form-revise-proposal"
+          onsubmit="handleResubmitRevision(event)"
+        >
+          <div class="fd-modal-body">
+            <input type="hidden" id="revise-project-id" value="" />
+            <div
+              class="p-3 mb-3"
+              style="
+                background: var(--fd-warning-light);
+                border: 1px solid var(--fd-warning);
+                border-radius: var(--fd-radius);
+              "
+            >
+              <div
+                class="d-flex align-items-center gap-2 mb-1"
+                style="font-weight: 700; color: #92400e; font-size: 0.875rem"
+              >
+                <i class="bi bi-chat-left-dots-fill"></i> Teacher Feedback from
+                Dr. Sarah Mitchell:
+              </div>
+              <div
+                id="revise-teacher-feedback"
+                style="font-size: 0.8125rem; color: #78350f; line-height: 1.5"
+              >
+                Please address teacher comments before resubmitting.
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="fd-label">Project Title</label>
+              <input type="text" class="fd-input" id="revise-title" required />
+            </div>
+            <div class="mb-3">
+              <label class="fd-label"
+                >Problem Statement & Scope Clarifications</label
+              >
+              <textarea
+                class="fd-input"
+                id="revise-problem"
+                rows="3"
+                required
+              ></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="fd-label">Updated Objectives & Approach</label>
+              <textarea
+                class="fd-input"
+                id="revise-objectives"
+                rows="3"
+                required
+              ></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="fd-label">Technologies</label>
+              <input type="text" class="fd-input" id="revise-tech" required />
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-revise-proposal"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">
+              <i class="bi bi-send-check"></i> Resubmit for Review
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="../assets/js/mock-data.js"></script>
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/forms.js"></script>
+    <script src="../assets/js/pages/leader-project-proposals.js"></script>
+  </body>
+</html>

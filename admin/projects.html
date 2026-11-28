@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Projects — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="../assets/css/responsive-enhancements.css" />
+  </head>
+  <body>
+    <div id="fd-sidebar-overlay" class="fd-sidebar-overlay"></div>
+    <div class="fd-app-shell">
+      <aside id="fd-sidebar" class="fd-sidebar">
+        <div class="fd-sidebar-brand">
+          <div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-sidebar-brand-text">FlowDesk</span>
+        </div>
+        <nav id="fd-sidebar-nav" class="fd-sidebar-nav"></nav>
+        <div class="fd-sidebar-footer">
+          <div class="fd-sidebar-user">
+            <div
+              class="fd-avatar fd-avatar-sm"
+              data-fd-user-avatar
+              style="background: var(--fd-grad-primary)"
+            >
+              U
+            </div>
+            <div class="fd-sidebar-user-info">
+              <div class="fd-sidebar-user-name" data-fd-user-name>
+                Loading...
+              </div>
+              <div class="fd-sidebar-user-role" data-fd-user-role>Role</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="fd-main">
+        <header class="fd-topbar">
+          <button class="fd-topbar-toggle" data-fd-sidebar-toggle>
+            <i class="bi bi-list"></i>
+          </button>
+          <div id="fd-breadcrumb" class="fd-breadcrumb"></div>
+          <div class="fd-topbar-search" data-fd-search-open>
+            <i class="bi bi-search"></i> <span>Search...</span>
+            <kbd>Ctrl+K</kbd>
+          </div>
+          <div class="fd-topbar-actions">
+            <button
+              class="fd-topbar-create"
+              data-fd-open-modal="modal-create-project"
+            >
+              <i class="bi bi-plus-lg"></i> <span>New Project</span>
+            </button>
+            <button
+              class="fd-topbar-btn"
+              onclick="location.href = '../shared/notifications.html'"
+              style="position: relative"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="fd-notif-dot fd-notif-count"></span>
+            </button>
+            <button class="fd-theme-toggle fd-topbar-btn">
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="fd-dropdown">
+              <button
+                class="fd-topbar-profile"
+                data-fd-dropdown-toggle="profile-menu"
+              >
+                <div
+                  class="fd-avatar fd-avatar-sm fd-topbar-avatar"
+                  style="background: var(--fd-grad-primary)"
+                >
+                  U
+                </div>
+                <span class="fd-topbar-profile-name" data-fd-user-name
+                  >User</span
+                >
+                <i
+                  class="bi bi-chevron-down"
+                  style="font-size: 0.7rem; color: var(--fd-text-tertiary)"
+                ></i>
+              </button>
+              <div id="profile-menu" class="fd-dropdown-menu">
+                <div
+                  style="
+                    padding: 0.75rem 0.875rem;
+                    border-bottom: 1px solid var(--fd-border);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 0.875rem;
+                      font-weight: 600;
+                      color: var(--fd-text-primary);
+                    "
+                    data-fd-user-name
+                  >
+                    User Name
+                  </div>
+                  <div
+                    style="font-size: 0.75rem; color: var(--fd-text-tertiary)"
+                    data-fd-user-email
+                  >
+                    email@example.com
+                  </div>
+                </div>
+                <a class="fd-dropdown-item" href="../shared/settings.html"
+                  ><i class="bi bi-gear"></i> Settings</a
+                >
+                <a class="fd-dropdown-item" href="../shared/my-progress.html"
+                  ><i class="bi bi-graph-up"></i> My Progress</a
+                >
+                <div class="fd-dropdown-divider"></div>
+                <div class="fd-dropdown-item" data-fd-reset-demo>
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Demo Data
+                </div>
+                <div class="fd-dropdown-divider"></div>
+                <a class="fd-dropdown-item danger" href="../login.html"
+                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
+                >
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="fd-page">
+          <div
+            class="fd-page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+          >
+            <div>
+              <h1 class="fd-page-title">
+                <i class="bi bi-folder2-open"></i> Project Management
+              </h1>
+              <p class="fd-page-subtitle">
+                Oversee university student projects, monitor milestones, manage
+                scope, and archive completed works.
+              </p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn-fd-secondary" onclick="exportProjectsCSV()">
+                <i class="bi bi-download"></i> Export CSV
+              </button>
+              <button
+                class="btn-fd-primary"
+                data-fd-open-modal="modal-create-project"
+              >
+                <i class="bi bi-plus-lg"></i> Create Project
+              </button>
+            </div>
+          </div>
+          <div class="fd-tabs mb-4">
+            <button
+              class="fd-tab active"
+              data-tab="all"
+              onclick="switchProjectTab('all')"
+            >
+              All Projects
+              <span class="fd-tab-count" id="tab-badge-all">0</span>
+            </button>
+            <button
+              class="fd-tab"
+              data-tab="approved"
+              onclick="switchProjectTab('approved')"
+            >
+              Approved
+              <span class="fd-tab-count" id="tab-badge-approved">0</span>
+            </button>
+            <button
+              class="fd-tab"
+              data-tab="pending"
+              onclick="switchProjectTab('pending')"
+            >
+              Pending <span class="fd-tab-count" id="tab-badge-pending">0</span>
+            </button>
+            <button
+              class="fd-tab"
+              data-tab="revision"
+              onclick="switchProjectTab('revision')"
+            >
+              Revision
+              <span class="fd-tab-count" id="tab-badge-revision">0</span>
+            </button>
+            <button
+              class="fd-tab"
+              data-tab="rejected"
+              onclick="switchProjectTab('rejected')"
+            >
+              Rejected
+              <span class="fd-tab-count" id="tab-badge-rejected">0</span>
+            </button>
+            <button
+              class="fd-tab"
+              data-tab="completed"
+              onclick="switchProjectTab('completed')"
+            >
+              Completed
+              <span class="fd-tab-count" id="tab-badge-completed">0</span>
+            </button>
+            <button
+              class="fd-tab"
+              data-tab="archived"
+              onclick="switchProjectTab('archived')"
+            >
+              Archived
+              <span class="fd-tab-count" id="tab-badge-archived">0</span>
+            </button>
+          </div>
+          <div class="fd-card p-3 mb-4">
+            <div class="row g-2 align-items-center">
+              <div class="col-lg-4 col-md-5">
+                <div class="position-relative">
+                  <i
+                    class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"
+                  ></i>
+                  <input
+                    type="text"
+                    class="fd-input ps-5"
+                    id="proj-search-input"
+                    placeholder="Search title, tech, leader, or team..."
+                    oninput="renderProjectsTable()"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-3 col-6">
+                <select
+                  class="fd-select"
+                  id="proj-category-filter"
+                  onchange="renderProjectsTable()"
+                >
+                  <option value="all">All Categories</option>
+                  <option value="Web Development">Web Development</option>
+                  <option value="Artificial Intelligence">
+                    Artificial Intelligence
+                  </option>
+                  <option value="Information Systems">
+                    Information Systems
+                  </option>
+                  <option value="Blockchain">Blockchain</option>
+                  <option value="Mobile Web">Mobile Web</option>
+                  <option value="Education Technology">
+                    Education Technology
+                  </option>
+                </select>
+              </div>
+              <div class="col-lg-3 col-md-3 col-6">
+                <select
+                  class="fd-select"
+                  id="proj-team-filter"
+                  onchange="renderProjectsTable()"
+                >
+                  <option value="all">All Teams</option>
+                </select>
+              </div>
+              <div class="col-lg-2 col-md-1 text-lg-end">
+                <button
+                  class="btn-fd-ghost w-100"
+                  onclick="resetProjectFilters()"
+                >
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="fd-table-container mb-4">
+            <div
+              class="p-3 border-bottom d-flex align-items-center justify-content-between"
+            >
+              <div class="fd-section-title m-0">
+                <i class="bi bi-kanban"></i>
+                <span id="project-list-heading">All Enrolled Projects</span>
+              </div>
+              <span class="text-muted" style="font-size: 0.8rem"
+                >Click row to open details drawer</span
+              >
+            </div>
+            <div class="fd-table-wrapper">
+              <table class="fd-table">
+                <thead>
+                  <tr>
+                    <th>Title & Description</th>
+                    <th>Category</th>
+                    <th>Leader</th>
+                    <th>Team</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th>Due Date</th>
+                    <th class="text-end" style="min-width: 130px">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="projects-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="fd-search-overlay" class="fd-search-overlay">
+      <div class="fd-search-box">
+        <div class="fd-search-input-row">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            id="fd-search-input"
+            placeholder="Search projects, tasks, people..."
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="fd-search-results" class="fd-search-results"></div>
+        <div class="fd-search-footer">
+          <span><span class="fd-search-shortcut">↑↓</span> Navigate</span>
+          <span><span class="fd-search-shortcut">↵</span> Open</span>
+          <span><span class="fd-search-shortcut">Esc</span> Close</span>
+        </div>
+      </div>
+    </div>
+    <div id="fd-confirm-overlay" class="fd-confirm-overlay"></div>
+    <div id="fd-toast-container"></div>
+    <div id="drawer-project-details" class="fd-drawer-overlay">
+      <div class="fd-drawer" style="width: 540px; max-width: 92vw">
+        <div class="fd-drawer-header">
+          <div class="fd-drawer-title d-flex align-items-center gap-2">
+            <i class="bi bi-folder-check text-accent"></i> Project Specification
+          </div>
+          <button class="fd-modal-close" onclick="closeProjectDrawer()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="fd-drawer-body" id="drawer-project-content"></div>
+        <div
+          class="fd-drawer-footer justify-content-between align-items-center"
+          id="drawer-project-footer"
+        ></div>
+      </div>
+    </div>
+    <div id="modal-create-project" class="fd-modal-overlay">
+      <div class="fd-modal fd-modal-lg">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-folder-plus text-accent"></i> Create New Project
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-create-project"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <form
+          id="form-create-full-project"
+          onsubmit="handleCreateProjectSubmit(event)"
+        >
+          <div class="fd-modal-body">
+            <div
+              id="duplicate-warning-banner"
+              class="alert alert-warning d-none align-items-center gap-2 py-2 mb-3"
+              style="font-size: 0.85rem"
+            >
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <div>
+                <strong>Duplicate Topic Warning:</strong>
+                <span id="duplicate-warning-text"
+                  >A project with similar keywords already exists.</span
+                >
+              </div>
+            </div>
+            <div class="fd-form-group">
+              <label class="fd-label"
+                >Project Title <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="fd-input"
+                id="create-p-title"
+                placeholder="e.g. Distributed IoT Telemetry Hub"
+                oninput="checkDuplicateTitle(this.value)"
+                required
+              />
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label"
+                    >Category <span class="text-danger">*</span></label
+                  >
+                  <select class="fd-select" id="create-p-category" required>
+                    <option value="Web Development">Web Development</option>
+                    <option value="Artificial Intelligence">
+                      Artificial Intelligence
+                    </option>
+                    <option value="Information Systems">
+                      Information Systems
+                    </option>
+                    <option value="Blockchain">Blockchain</option>
+                    <option value="Mobile Web">Mobile Web</option>
+                    <option value="Education Technology">
+                      Education Technology
+                    </option>
+                    <option value="Cybersecurity">Cybersecurity</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label"
+                    >Assign to Leader <span class="text-danger">*</span></label
+                  >
+                  <select
+                    class="fd-select"
+                    id="create-p-leader"
+                    required
+                  ></select>
+                </div>
+              </div>
+            </div>
+            <div class="fd-form-group">
+              <label class="fd-label"
+                >Description <span class="text-danger">*</span></label
+              >
+              <textarea
+                class="fd-input"
+                id="create-p-desc"
+                rows="3"
+                placeholder="Describe the academic scope, problem, and expected deliverables..."
+                required
+              ></textarea>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label"
+                    >Technologies (Tags / Comma-separated)</label
+                  >
+                  <input
+                    type="text"
+                    class="fd-input"
+                    id="create-p-tech"
+                    placeholder="e.g. React, Node.js, Docker, Redis"
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label"
+                    >Due Date <span class="text-danger">*</span></label
+                  >
+                  <input
+                    type="date"
+                    class="fd-input"
+                    id="create-p-due"
+                    value="2025-02-28"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-create-project"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">
+              <i class="bi bi-check-circle"></i> Save Project
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-edit-project" class="fd-modal-overlay">
+      <div class="fd-modal">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-pencil-square text-accent"></i> Edit Project
+            Parameters
+          </div>
+          <button
+            class="fd-modal-close"
+            data-fd-close-modal="modal-edit-project"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <form id="form-edit-project" onsubmit="handleEditProjectSubmit(event)">
+          <input type="hidden" id="edit-p-id" />
+          <div class="fd-modal-body">
+            <div class="fd-form-group">
+              <label class="fd-label"
+                >Title <span class="text-danger">*</span></label
+              >
+              <input type="text" class="fd-input" id="edit-p-title" required />
+            </div>
+            <div class="fd-form-group">
+              <label class="fd-label"
+                >Category <span class="text-danger">*</span></label
+              >
+              <select class="fd-select" id="edit-p-category" required>
+                <option value="Web Development">Web Development</option>
+                <option value="Artificial Intelligence">
+                  Artificial Intelligence
+                </option>
+                <option value="Information Systems">Information Systems</option>
+                <option value="Blockchain">Blockchain</option>
+                <option value="Mobile Web">Mobile Web</option>
+                <option value="Education Technology">
+                  Education Technology
+                </option>
+                <option value="Cybersecurity">Cybersecurity</option>
+              </select>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label">Progress (% 0-100)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    class="fd-input"
+                    id="edit-p-progress"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="fd-form-group">
+                  <label class="fd-label">Due Date</label>
+                  <input type="date" class="fd-input" id="edit-p-due" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button
+              type="button"
+              class="btn-fd-secondary"
+              data-fd-close-modal="modal-edit-project"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-fd-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="../assets/js/mock-data.js"></script>
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/forms.js"></script>
+    <script src="../assets/js/pages/admin-projects.js"></script>
+  </body>
+</html>

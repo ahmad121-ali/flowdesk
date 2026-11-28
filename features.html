@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Features — FlowDesk</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+    <link rel="stylesheet" href="assets/css/public.css" />
+    <link rel="stylesheet" href="assets/css/hci-enhancements.css" />
+    <link rel="stylesheet" href="assets/css/responsive-enhancements.css" />
+  </head>
+  <body class="fd-public-body">
+    <nav class="navbar navbar-expand-lg fd-public-nav">
+      <div class="container">
+        <a
+          class="navbar-brand d-flex align-items-center gap-2"
+          href="index.html"
+          ><div class="fd-sidebar-logo-icon">
+            <i class="bi bi-layers-fill"></i>
+          </div>
+          <span class="fd-logo-text"
+            >FlowDesk<span class="fd-logo-dot">.</span></span
+          > </a
+        ><button
+          class="navbar-toggler border-0 text-white"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#fdPublicNavContent"
+          aria-controls="fdPublicNavContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <i class="bi bi-list fs-2 text-white"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="fdPublicNavContent">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link active text-white"
+                aria-current="page"
+                href="features.html"
+                >Features</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="how-it-works.html">How It Works</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="about.html">About</a>
+            </li>
+          </ul>
+          <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0">
+            <button
+              class="fd-theme-toggle btn text-white p-2"
+              title="Toggle color theme"
+              data-fd-theme-toggle
+            >
+              <i class="bi bi-moon-fill"></i>
+            </button>
+            <a href="login.html" class="btn btn-fd-ghost text-white"
+              ><i class="bi bi-box-arrow-in-right"></i> Sign In </a
+            ><a href="login.html" class="btn-fd-primary text-decoration-none"
+              ><span>Get Started</span> <i class="bi bi-arrow-right"></i
+            ></a>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <div class="fd-nav-spacer"></div>
+    <header
+      class="py-5"
+      style="
+        background: var(--fd-grad-hero);
+        position: relative;
+        overflow: hidden;
+      "
+    >
+      <div
+        class="container py-4 text-center position-relative"
+        style="z-index: 2"
+      >
+        <div
+          class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3"
+          style="
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+          "
+        >
+          <i class="bi bi-gear-wide-connected text-warning"></i>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #e0e7ff"
+            >CAPABILITIES & ARCHITECTURE</span
+          >
+        </div>
+        <h1 class="display-5 fw-bold text-white mb-3">
+          Everything You Need to
+          <span class="fd-text-gradient">Ship Great Projects</span>
+        </h1>
+        <p class="lead text-white-50 mx-auto mb-4" style="max-width: 650px">
+          Explore all 8 dedicated modules built specifically for high-stakes
+          university courses, engineering capstones, and faculty reviews.
+        </p>
+        <div class="mx-auto" style="max-width: 480px">
+          <div class="input-group input-group-lg shadow">
+            <span
+              class="input-group-text border-0"
+              style="
+                background: var(--fd-bg-card);
+                color: var(--fd-text-tertiary);
+              "
+              ><i class="bi bi-search"></i> </span
+            ><input
+              type="text"
+              id="featureSearchInput"
+              class="form-control border-0"
+              placeholder="Filter features (e.g. approval, kanban, code)..."
+              style="
+                background: var(--fd-bg-card);
+                color: var(--fd-text-primary);
+                font-size: 0.95rem;
+              "
+            />
+            <button
+              class="btn btn-outline-secondary border-0"
+              type="button"
+              id="clearSearchBtn"
+              style="background: var(--fd-bg-card); display: none"
+            >
+              <i class="bi bi-x-circle-fill"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="container py-5">
+      <div class="row g-4">
+        <aside class="col-lg-3 d-none d-lg-block">
+          <div class="fd-feature-sidebar">
+            <div
+              class="text-uppercase small fw-bold text-secondary mb-3 px-2"
+              style="font-size: 0.7rem; letter-spacing: 0.08em"
+            >
+              Feature Navigation
+            </div>
+            <nav class="d-flex flex-column gap-1" id="featureNavList">
+              <a href="#planning" class="fd-feature-nav-link active"
+                ><i class="bi bi-diagram-3 text-primary"></i>
+                <span>Project Planning</span> </a
+              ><a href="#kanban" class="fd-feature-nav-link"
+                ><i class="bi bi-kanban text-info"></i>
+                <span>Kanban Boards</span> </a
+              ><a href="#approvals" class="fd-feature-nav-link"
+                ><i class="bi bi-clipboard-check text-success"></i>
+                <span>Teacher Approvals</span>
+                <span class="badge bg-primary ms-auto" style="font-size: 0.6rem"
+                  >CORE</span
+                > </a
+              ><a href="#teams" class="fd-feature-nav-link"
+                ><i
+                  class="bi bi-people text-purple"
+                  style="color: var(--fd-violet)"
+                ></i>
+                <span>Team Management</span> </a
+              ><a href="#files" class="fd-feature-nav-link"
+                ><i class="bi bi-folder2 text-warning"></i>
+                <span>File Collaboration</span> </a
+              ><a href="#analytics" class="fd-feature-nav-link"
+                ><i class="bi bi-bar-chart-line text-danger"></i>
+                <span>Progress Analytics</span> </a
+              ><a href="#contributions" class="fd-feature-nav-link"
+                ><i
+                  class="bi bi-person-check text-cyan"
+                  style="color: var(--fd-cyan)"
+                ></i>
+                <span>Contribution Tracking</span> </a
+              ><a href="#notifications" class="fd-feature-nav-link"
+                ><i class="bi bi-bell text-secondary"></i>
+                <span>Notifications & Alerts</span></a
+              >
+            </nav>
+            <div class="mt-4 pt-3 border-top">
+              <div class="small fw-bold text-dark-emphasis mb-1">
+                Interactive Sandbox
+              </div>
+              <p class="text-secondary small mb-3" style="font-size: 0.75rem">
+                Test all 8 features in our instant live demo.
+              </p>
+              <a
+                href="login.html"
+                class="btn-fd-primary w-100 text-center py-2 text-decoration-none small"
+                >Launch Demo</a
+              >
+            </div>
+          </div>
+        </aside>
+        <div class="col-lg-9" id="featureListContainer">
+          <section
+            id="planning"
+            class="fd-feature-detail-section"
+            data-keywords="planning milestones proposal scope budget deliverables"
+          >
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="fd-stat-icon primary"
+                  style="width: 48px; height: 48px; font-size: 1.3rem"
+                >
+                  <i class="bi bi-diagram-3"></i>
+                </div>
+                <div>
+                  <span class="fd-badge fd-badge-primary mb-1">MODULE 01</span>
+                  <h3 class="fw-bold mb-0">Project Planning & Milestones</h3>
+                </div>
+              </div>
+            </div>
+            <p class="text-secondary mb-4">
+              Transform broad academic assignments into structured, verifiable
+              deliverables. FlowDesk enables teams to lay down architectural
+              roadmaps, milestone checkpoints, tech-stack requirements, and work
+              breakdowns before a single line of code is written.
+            </p>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-calendar-check text-primary me-2"></i
+                    >Structured Milestones
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Set hard calendar targets for Sprint reviews, Alpha
+                    releases, Beta demonstrations, and Final capstone defenses.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-cpu text-info me-2"></i>Tech Stack
+                    Declaration
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Document frontend libraries, backend frameworks, database
+                    schemas, and external hardware constraints for faculty
+                    verification.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-clock-history text-warning me-2"></i>Scoping
+                    & Time Estimation
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Break projects into estimated story points and hour budgets
+                    to teach students realistic agile engineering scoping.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-card-checklist text-success me-2"></i
+                    >Deliverable Checklists
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Attach mandatory items to each stage gate (e.g. Design Doc,
+                    ERD Diagram, Unit Test Report, Final Demo Video).
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="p-3 rounded bg-body border d-flex align-items-center justify-content-between flex-wrap gap-2"
+            >
+              <div class="small text-secondary">
+                <strong class="text-dark-emphasis"
+                  >Key Deliverable Types:</strong
+                >
+                PDF Specification, Code Repositories, Live URLs, Zip Bundles.
+              </div>
+              <span class="fd-badge fd-badge-success">Syllabus Compliant</span>
+            </div>
+          </section>
+          <section
+            id="kanban"
+            class="fd-feature-detail-section"
+            data-keywords="kanban board drag drop tasks sprint cards columns status"
+          >
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="fd-stat-icon cyan"
+                  style="width: 48px; height: 48px; font-size: 1.3rem"
+                >
+                  <i class="bi bi-kanban"></i>
+                </div>
+                <div>
+                  <span class="fd-badge fd-badge-cyan mb-1">MODULE 02</span>
+                  <h3 class="fw-bold mb-0">Interactive Kanban Boards</h3>
+                </div>
+              </div>
+            </div>
+            <p class="text-secondary mb-4">
+              FlowDesk's visual kanban board keeps sprints fluid and
+              transparent. Powered by smooth drag-and-drop mechanics, tasks move
+              effortlessly from Backlog and In Progress to Faculty Review and
+              Done.
+            </p>
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <div class="fw-bold mb-2 small text-uppercase text-primary">
+                    <i class="bi bi-arrows-move me-1"></i> Drag & Drop Flow
+                  </div>
+                  <p class="text-secondary small mb-0">
+                    SortableJS integration lets students reorder cards and
+                    adjust sprint priorities in real-time with instant local
+                    persistence.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <div class="fw-bold mb-2 small text-uppercase text-warning">
+                    <i class="bi bi-tags me-1"></i> Priority & Labels
+                  </div>
+                  <p class="text-secondary small mb-0">
+                    Color-coded Critical, High, Medium, and Low flags help teams
+                    tackle technical blockers before they derail sprints.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <div class="fw-bold mb-2 small text-uppercase text-success">
+                    <i class="bi bi-person-badge me-1"></i> Multi-Assignee
+                    Filters
+                  </div>
+                  <p class="text-secondary small mb-0">
+                    Filter the board to view tasks assigned to a specific
+                    student, tasks due this week, or cards waiting on teacher
+                    signoff.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="p-3 rounded border"
+              style="background: var(--fd-bg-primary)"
+            >
+              <div
+                class="d-flex justify-content-between align-items-center mb-2 small fw-bold"
+              >
+                <span>Sample Kanban Card Preview</span>
+                <span class="badge bg-warning-subtle text-warning"
+                  >High Priority</span
+                >
+              </div>
+              <div class="p-3 rounded bg-body border shadow-sm">
+                <div class="fw-bold mb-1">
+                  Implement OAuth2 Multi-Factor Authentication
+                </div>
+                <p class="text-secondary small mb-2">
+                  Configure JWT validation handlers and university SSO SAML
+                  redirect hooks.
+                </p>
+                <div
+                  class="d-flex justify-content-between align-items-center small text-secondary"
+                >
+                  <span class="text-danger fw-semibold"
+                    ><i class="bi bi-clock"></i> Due Tomorrow</span
+                  >
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-primary-subtle text-primary"
+                      >Backend</span
+                    >
+                    <div
+                      class="fd-avatar fd-avatar-xs"
+                      style="background: #3b82f6"
+                    >
+                      AR
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section
+            id="approvals"
+            class="fd-feature-detail-section"
+            data-keywords="approval workflow teacher review queue faculty reject revision signoff"
+          >
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="fd-stat-icon success"
+                  style="width: 48px; height: 48px; font-size: 1.3rem"
+                >
+                  <i class="bi bi-clipboard-check"></i>
+                </div>
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="fd-badge fd-badge-success">MODULE 03</span>
+                    <span class="fd-core-badge">FLAGSHIP FEATURE</span>
+                  </div>
+                  <h3 class="fw-bold mb-0">Teacher Approval Workflow</h3>
+                </div>
+              </div>
+            </div>
+            <p class="text-secondary mb-4">
+              In university settings, projects cannot just be made up on the
+              fly. FlowDesk provides a rigorous, multi-state faculty approval
+              engine that ensures every project proposal meets academic
+              standards, has an acceptable scope, and does not duplicate
+              existing student submissions.
+            </p>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2 text-success">
+                    <i class="bi bi-check-circle-fill me-2"></i>Immediate
+                    Approval Gate
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Authorized projects immediately unlock kanban boards,
+                    repository integrations, deliverable submission forms, and
+                    student task tracking.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6
+                    class="fw-bold mb-2 text-purple"
+                    style="color: var(--fd-violet)"
+                  >
+                    <i class="bi bi-arrow-repeat me-2"></i>Structured Revision
+                    Requests
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Teachers can request adjustments (e.g. "Add a PostgreSQL
+                    schema", "Reduce scope of AI module"). Students modify and
+                    resubmit without losing version history.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2 text-danger">
+                    <i class="bi bi-x-octagon-fill me-2"></i>Formally Recorded
+                    Rejections
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Rejections require an explicit explanation (e.g. safety
+                    hazard, duplicated prior year capstone). The team is
+                    notified with clear guidance on proposing a replacement.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2 text-primary">
+                    <i class="bi bi-shield-lock me-2"></i>Immutable Faculty
+                    Audit Trail
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Every approval decision, review comment, and revision
+                    timestamp is permanently stored in the project audit log for
+                    academic compliance.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="p-3 rounded border"
+              style="
+                background: var(--fd-accent-light);
+                border-color: rgba(99, 102, 241, 0.3) !important;
+              "
+            >
+              <div
+                class="d-flex align-items-center gap-2 mb-1 text-primary fw-bold small"
+              >
+                <i class="bi bi-info-circle-fill"></i> Why This Solves Campus
+                Headaches:
+              </div>
+              <p class="small text-secondary mb-0">
+                Professors no longer have to manage proposal approval across 60
+                student emails or forum threads. All pending submissions wait in
+                a dedicated queue, sorted by submission timestamp and course
+                section.
+              </p>
+            </div>
+          </section>
+          <section
+            id="teams"
+            class="fd-feature-detail-section"
+            data-keywords="team management members leader roles permissions roster"
+          >
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="fd-stat-icon violet"
+                  style="width: 48px; height: 48px; font-size: 1.3rem"
+                >
+                  <i class="bi bi-people"></i>
+                </div>
+                <div>
+                  <span class="fd-badge fd-badge-violet mb-1">MODULE 04</span>
+                  <h3 class="fw-bold mb-0">Team Management & Role Hierarchy</h3>
+                </div>
+              </div>
+            </div>
+            <p class="text-secondary mb-4">
+              FlowDesk features a three-tier role system designed around
+              academic realities: <strong>Faculty / Teacher</strong>,
+              <strong>Student Group Leader</strong>, and
+              <strong>Student Team Member</strong>. Each tier has tailored
+              dashboards and controls.
+            </p>
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <div
+                      class="fd-avatar fd-avatar-sm"
+                      style="background: var(--fd-grad-primary)"
+                    >
+                      T
+                    </div>
+                    <strong class="small">Teacher / Admin</strong>
+                  </div>
+                  <p class="text-secondary small mb-0">
+                    Course-wide oversight, proposal decisions, team grade
+                    evaluation, global audit trails, and member assignment
+                    adjustments.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <div
+                      class="fd-avatar fd-avatar-sm"
+                      style="
+                        background: linear-gradient(135deg, #3b82f6, #06b6d4);
+                      "
+                    >
+                      L
+                    </div>
+                    <strong class="small">Group Leader</strong>
+                  </div>
+                  <p class="text-secondary small mb-0">
+                    Author and submit proposals, define sprint tasks, assign
+                    work, run team retrospectives, and submit completed
+                    milestone deliverables.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <div
+                      class="fd-avatar fd-avatar-sm"
+                      style="
+                        background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                      "
+                    >
+                      M
+                    </div>
+                    <strong class="small">Team Member</strong>
+                  </div>
+                  <p class="text-secondary small mb-0">
+                    Execute assigned cards, participate in team discussions,
+                    upload supporting code, and track individual progress toward
+                    the course grade.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section
+            id="files"
+            class="fd-feature-detail-section"
+            data-keywords="files storage upload documents pdf code attachments deliverable"
+          >
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="fd-stat-icon warning"
+                  style="width: 48px; height: 48px; font-size: 1.3rem"
+                >
+                  <i class="bi bi-folder2"></i>
+                </div>
+                <div>
+                  <span class="fd-badge fd-badge-warning mb-1">MODULE 05</span>
+                  <h3 class="fw-bold mb-0">Project Files & Document Vault</h3>
+                </div>
+              </div>
+            </div>
+            <p class="text-secondary mb-4">
+              Keep every project asset organized and accessible. From
+              architectural blueprints and UI mockups to dataset CSVs and final
+              presentation slides, files stay linked directly to deliverables
+              and kanban cards.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-file-earmark-arrow-up text-primary me-2"></i
+                    >Drag & Drop Uploads
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Instant file upload zone with automatic file extension
+                    detection, icon badges, and size formatting.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-link-45deg text-success me-2"></i
+                    >Deliverable Linking
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Tag documents to specific milestone deliverables so
+                    supervising professors can view submissions with a single
+                    click.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section
+            id="analytics"
+            class="fd-feature-detail-section"
+            data-keywords="analytics charts burndown velocity grading export csv statistics"
+          >
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="fd-stat-icon danger"
+                  style="width: 48px; height: 48px; font-size: 1.3rem"
+                >
+                  <i class="bi bi-bar-chart-line"></i>
+                </div>
+                <div>
+                  <span class="fd-badge fd-badge-danger mb-1">MODULE 06</span>
+                  <h3 class="fw-bold mb-0">
+                    Progress Analytics & Grading Reports
+                  </h3>
+                </div>
+              </div>
+            </div>
+            <p class="text-secondary mb-4">
+              Turn guesswork into precision. FlowDesk compiles sprint burndown
+              curves, weekly task velocity, milestone health indicators, and
+              aggregate completion percentages to give educators verifiable data
+              for semester evaluation.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-speedometer2 text-danger me-2"></i>Sprint
+                    Velocity
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Track completed story points per week to forecast whether
+                    teams will reach code-freeze on schedule.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-pie-chart text-primary me-2"></i>Status
+                    Breakdown
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Visual distribution of tasks in To Do, In Progress, Review,
+                    and Completed across each course section.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-download text-success me-2"></i>One-Click
+                    Export
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Download formatted CSV reports of student contributions,
+                    grading criteria, and audit logs for LMS import.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section
+            id="contributions"
+            class="fd-feature-detail-section"
+            data-keywords="contributions accountability peer review personal tasks effort"
+          >
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="fd-stat-icon cyan"
+                  style="width: 48px; height: 48px; font-size: 1.3rem"
+                >
+                  <i class="bi bi-person-check"></i>
+                </div>
+                <div>
+                  <span class="fd-badge fd-badge-cyan mb-1">MODULE 07</span>
+                  <h3 class="fw-bold mb-0">Individual Contribution Tracking</h3>
+                </div>
+              </div>
+            </div>
+            <p class="text-secondary mb-4">
+              The #1 frustration of group projects is free-riding. FlowDesk
+              protects conscientious students by measuring actual task
+              completions, subtask checks, file uploads, and comment
+              participation.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-award text-warning me-2"></i>Personal
+                    Velocity Dashboard
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Each student can visit "My Progress" to inspect their
+                    completed cards, upcoming deadlines, and contribution score.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-sliders text-info me-2"></i>Workload
+                    Distribution Meter
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Leaders and faculty get automatic alerts if one student is
+                    assigned 70%+ of the tasks, preventing burnout.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section
+            id="notifications"
+            class="fd-feature-detail-section"
+            data-keywords="notifications alerts toast bell updates reminders audit"
+          >
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div
+                  class="fd-stat-icon primary"
+                  style="width: 48px; height: 48px; font-size: 1.3rem"
+                >
+                  <i class="bi bi-bell"></i>
+                </div>
+                <div>
+                  <span class="fd-badge fd-badge-primary mb-1">MODULE 08</span>
+                  <h3 class="fw-bold mb-0">
+                    Real-Time Notifications & Activity Log
+                  </h3>
+                </div>
+              </div>
+            </div>
+            <p class="text-secondary mb-4">
+              Stay in sync without tab switching. Whenever a teacher issues
+              review feedback, a leader assigns a new task, or a teammate
+              uploads code, notifications alert the relevant users instantly.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-window-stack text-primary me-2"></i>In-App
+                    Toasts
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Non-intrusive floating toasts confirm state changes,
+                    proposal submissions, and task updates.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-inbox text-warning me-2"></i>Notification
+                    Center
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Dedicated notification list with unread counter,
+                    mark-as-read toggles, and direct links to action items.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div
+                  class="p-3 rounded border h-100"
+                  style="background: var(--fd-bg-primary)"
+                >
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-clock-history text-success me-2"></i>Global
+                    Activity Feed
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    Chronological feed of every project event for total
+                    transparency during faculty reviews.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <div
+            id="noFeaturesFound"
+            class="p-5 text-center rounded border bg-body"
+            style="display: none"
+          >
+            <i class="bi bi-search fs-1 text-secondary mb-3"></i>
+            <h5 class="fw-bold">No features match your query</h5>
+            <p class="text-secondary small">
+              Try searching for keywords like "approval", "kanban",
+              "milestones", or "analytics".
+            </p>
+            <button class="btn btn-sm btn-fd-secondary" id="resetSearchBtn">
+              Clear Search
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <section class="py-5" style="background: var(--fd-bg-secondary)">
+      <div class="container text-center py-4">
+        <div class="max-w-700 mx-auto">
+          <h2 class="fw-bold mb-3">Ready to Experience FlowDesk?</h2>
+          <p class="text-secondary mb-4 mx-auto" style="max-width: 540px">
+            Explore the full interactive system now with preloaded courses,
+            proposals, and team kanban boards.
+          </p>
+          <div class="d-flex justify-content-center gap-3">
+            <a
+              href="login.html"
+              class="btn-fd-primary py-3 px-4 fs-6 text-decoration-none"
+              ><i class="bi bi-box-arrow-in-right"></i> Start Using FlowDesk </a
+            ><a
+              href="how-it-works.html"
+              class="btn-fd-secondary py-3 px-4 fs-6 text-decoration-none"
+              ><i class="bi bi-arrow-right-circle"></i> View Workflow Steps</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer class="fd-public-footer">
+      <div class="container">
+        <div class="row g-4 mb-5">
+          <div class="col-lg-4 col-md-6">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <div class="fd-sidebar-logo-icon">
+                <i class="bi bi-layers-fill"></i>
+              </div>
+              <span class="fd-logo-text"
+                >FlowDesk<span class="fd-logo-dot">.</span></span
+              >
+            </div>
+            <p class="small text-secondary mb-3" style="line-height: 1.6">
+              The project management platform engineered specifically for
+              university courses, student teams, and faculty evaluation.
+            </p>
+            <div class="d-flex align-items-center gap-3 text-secondary">
+              <a href="#" class="fs-5"><i class="bi bi-github"></i></a>
+              <a href="#" class="fs-5"><i class="bi bi-twitter-x"></i></a>
+              <a href="#" class="fs-5"><i class="bi bi-linkedin"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-6 col-6">
+            <h6
+              class="text-white fw-bold mb-3 text-uppercase"
+              style="font-size: 0.8rem"
+            >
+              Product
+            </h6>
+            <ul class="list-unstyled d-flex flex-column gap-2 small">
+              <li><a href="features.html">All Features</a></li>
+              <li><a href="how-it-works.html">How It Works</a></li>
+              <li><a href="about.html">About FlowDesk</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-3 col-md-6 col-6">
+            <h6
+              class="text-white fw-bold mb-3 text-uppercase"
+              style="font-size: 0.8rem"
+            >
+              Demo Roles
+            </h6>
+            <ul class="list-unstyled d-flex flex-column gap-2 small">
+              <li><a href="login.html">Teacher Sign In</a></li>
+              <li><a href="login.html">Leader Sign In</a></li>
+              <li><a href="login.html">Member Sign In</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <h6
+              class="text-white fw-bold mb-3 text-uppercase"
+              style="font-size: 0.8rem"
+            >
+              Platform Note
+            </h6>
+            <div
+              class="p-3 rounded"
+              style="
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+              "
+            >
+              <div
+                class="d-flex align-items-center gap-2 mb-1 text-warning small fw-bold"
+              >
+                <i class="bi bi-info-circle"></i> Simulated Application
+              </div>
+              <p class="small text-secondary mb-0" style="font-size: 0.75rem">
+                Full demo data included. All state actions persist to browser
+                localStorage.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div
+          class="pt-4 border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2 text-secondary small"
+        >
+          <div>&copy; 2026 FlowDesk Systems Inc. All rights reserved.</div>
+          <div class="d-flex gap-3">
+            <a href="#">Privacy</a> <a href="#">Terms</a>
+            <a href="login.html">Sign In</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/mock-data.js"></script>
+    <script src="assets/js/state.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/forms.js"></script>
+    <script src="assets/js/public.js"></script>
+  </body>
+</html>
