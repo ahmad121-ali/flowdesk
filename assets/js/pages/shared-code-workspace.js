@@ -4,9 +4,9 @@ let codeFiles = {},
   monacoInstance = null,
   fallbackTextarea = null;
 const defaultFiles = {
-  "index.html": FD_MOCK.codeFiles["index.html"],
-  "style.css": FD_MOCK.codeFiles["style.css"],
-  "script.js": FD_MOCK.codeFiles["script.js"],
+  "index.html": "<!DOCTYPE html>\n<html>\n<head>\n  <title>FlowDesk Project</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>Welcome to your workspace</h1>\n  <p id=\"output\">Ready for code.</p>\n  <script src=\"script.js\"></script>\n</body>\n</html>",
+  "style.css": "body {\n  font-family: sans-serif;\n  padding: 2rem;\n  background: #f8fafc;\n  color: #1e293b;\n}",
+  "script.js": "// Write client scripts here\nconsole.log('FlowDesk Workspace initialized');"
 };
 function loadSavedCode() {
   try {
@@ -18,29 +18,23 @@ function loadSavedCode() {
 }
 function saveCode(e = !0) {
   const t = getCurrentEditorContent();
-  ((codeFiles[activeFile] = t),
-    FD_MOCK.codeFiles && (FD_MOCK.codeFiles[activeFile] = t));
+  codeFiles[activeFile] = t;
   try {
     localStorage.setItem(STORAGE_CODE_KEY, JSON.stringify(codeFiles));
   } catch (e) {}
-  (updatePreview(),
-    e &&
-      FDToast.success("Saved Successfully", `Changes saved to ${activeFile}`));
+  updatePreview();
+  if (e) FDToast.success("Saved Successfully", `Changes saved to ${activeFile}`);
 }
 function resetCode() {
   FDConfirm.show(
     "Reset Workspace Code?",
     "Are you sure you want to revert all workspace files to their original default state? Unsaved customizations will be lost.",
     () => {
-      ((codeFiles = { ...defaultFiles }),
-        FD_MOCK.codeFiles && (FD_MOCK.codeFiles = { ...defaultFiles }),
-        localStorage.removeItem(STORAGE_CODE_KEY),
-        setEditorContent(codeFiles[activeFile]),
-        updatePreview(),
-        FDToast.info(
-          "Workspace Reset",
-          "Files restored to default templates.",
-        ));
+      codeFiles = { ...defaultFiles };
+      localStorage.removeItem(STORAGE_CODE_KEY);
+      setEditorContent(codeFiles[activeFile]);
+      updatePreview();
+      FDToast.info("Workspace Reset", "Files restored to default templates.");
     },
     "warning",
   );

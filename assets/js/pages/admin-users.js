@@ -182,7 +182,7 @@ function submitInviteUser(e) {
       teamId: null,
       projectId: null,
     };
-  (FD_MOCK.users.push(i),
+  (FDState.addUser(i),
     FDToast.success(
       "User Enrolled",
       `Invitation and profile created for ${t}.`,

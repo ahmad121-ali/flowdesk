@@ -1,404 +1,486 @@
+/**
+ * FlowDesk Client State Management
+ * Connects with Laravel API (FDApi) and stores synced session/entity caches
+ */
 const FDState = (() => {
-  const e = "flowdesk_state_v1";
-  function getDefaultState() {
+  const STORAGE_KEY = "flowdesk_state_v1";
+
+  function getEmptyState() {
     return {
-      projects: JSON.parse(JSON.stringify(FD_MOCK.projects)),
-      tasks: JSON.parse(JSON.stringify(FD_MOCK.tasks)),
-      users: JSON.parse(JSON.stringify(FD_MOCK.users)),
-      teams: JSON.parse(JSON.stringify(FD_MOCK.teams)),
-      deliverables: JSON.parse(JSON.stringify(FD_MOCK.deliverables)),
-      files: JSON.parse(JSON.stringify(FD_MOCK.files)),
-      notifications: JSON.parse(JSON.stringify(FD_MOCK.notifications)),
-      activityLog: JSON.parse(JSON.stringify(FD_MOCK.activityLog)),
-      messages: JSON.parse(JSON.stringify(FD_MOCK.messages)),
-      auditLogs: JSON.parse(JSON.stringify(FD_MOCK.auditLogs)),
-      invitations: JSON.parse(JSON.stringify(FD_MOCK.invitations)),
-      currentUserId: "u2",
-      currentRole: "leader",
+      projects: [],
+      tasks: [],
+      users: [],
+      teams: [],
+      deliverables: [],
+      files: [],
+      notifications: [],
+      activityLog: [],
+      messages: [],
+      auditLogs: [],
+      invitations: [],
+      currentUserId: null,
+      currentRole: "member",
       theme: "light",
-      sidebarCollapsed: !1,
+      sidebarCollapsed: false,
       prefs: {
-        emailNotifs: !0,
-        taskReminders: !0,
-        weeklyDigest: !1,
-        compactView: !1,
+        emailNotifs: true,
+        taskReminders: true,
+        weeklyDigest: false,
+        compactView: false,
         language: "en",
       },
     };
   }
-  function save(t) {
+
+  function save(state) {
     try {
-      localStorage.setItem(e, JSON.stringify(t));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
-      console.warn("[FlowDesk] Could not save state:", e.message);
+      console.warn("[FlowDesk] Could not save state to localStorage:", e.message);
     }
   }
-  let t = (function load() {
+
+  let state = (() => {
     try {
-      const t = localStorage.getItem(e);
-      return t ? JSON.parse(t) : getDefaultState();
+      const stored = localStorage.getItem(STORAGE_KEY);
+      return stored ? JSON.parse(stored) : getEmptyState();
     } catch {
-      return getDefaultState();
+      return getEmptyState();
     }
   })();
+
+  // Synchronize authenticated user from FDApi
+  if (typeof FDApi !== "undefined") {
+    const apiUser = FDApi.getStoredUser();
+    if (apiUser) {
+      state.currentUserId = apiUser.id;
+      state.currentRole = apiUser.role || "member";
+      if (!state.users.some((u) => u.id === apiUser.id)) {
+        state.users.push(apiUser);
+      }
+    }
+  }
+
   return {
     reset() {
-      ((t = getDefaultState()), save(t), window.location.reload());
+      state = getEmptyState();
+      save(state);
+      window.location.reload();
     },
-    getCurrentUser: () =>
-      t.users.find((e) => e.id === t.currentUserId) || t.users[0],
-    getCurrentRole: () => t.currentRole,
-    switchUser(e) {
-      const s = t.users.find((t) => t.id === e);
-      s && ((t.currentUserId = e), (t.currentRole = s.role), save(t));
+
+    // User & Session
+    getCurrentUser() {
+      const stored = (typeof FDApi !== "undefined" && FDApi.getStoredUser()) || null;
+      if (stored) return stored;
+      return state.users.find((u) => u.id === state.currentUserId) || {
+        id: "guest",
+        name: "Guest User",
+        email: "",
+        role: state.currentRole || "member",
+        avatar: "U",
+        avatarColor: "#6366f1",
+      };
     },
-    getTheme: () => t.theme,
-    setTheme(e) {
-      ((t.theme = e),
-        save(t),
-        document.documentElement.setAttribute("data-theme", e));
+    setCurrentUser(user) {
+      if (!user) return;
+      state.currentUserId = user.id;
+      state.currentRole = user.role;
+      const idx = state.users.findIndex((u) => u.id === user.id);
+      if (idx !== -1) {
+        state.users[idx] = { ...state.users[idx], ...user };
+      } else {
+        state.users.push(user);
+      }
+      save(state);
+    },
+    getCurrentRole: () => state.currentRole,
+    switchUser(userId) {
+      const u = state.users.find((user) => user.id === userId);
+      if (u) {
+        state.currentUserId = userId;
+        state.currentRole = u.role;
+        save(state);
+      }
+    },
+
+    // Theme & Preferences
+    getTheme: () => state.theme || "light",
+    setTheme(theme) {
+      state.theme = theme;
+      save(state);
+      document.documentElement.setAttribute("data-theme", theme);
     },
     toggleTheme() {
-      const e = "light" === t.theme ? "dark" : "light";
-      return (this.setTheme(e), e);
+      const theme = state.theme === "light" ? "dark" : "light";
+      this.setTheme(theme);
+      return theme;
     },
-    isSidebarCollapsed: () => t.sidebarCollapsed,
-    setSidebarCollapsed(e) {
-      ((t.sidebarCollapsed = e), save(t));
+    isSidebarCollapsed: () => !!state.sidebarCollapsed,
+    setSidebarCollapsed(collapsed) {
+      state.sidebarCollapsed = !!collapsed;
+      save(state);
     },
-    getProjects: (e) => (e ? t.projects.filter(e) : t.projects),
-    getProject: (e) => t.projects.find((t) => t.id === e),
-    updateProject(e, s) {
-      const r = t.projects.findIndex((t) => t.id === e);
-      return (
-        -1 !== r && ((t.projects[r] = { ...t.projects[r], ...s }), save(t), !0)
-      );
+    getPrefs: () => state.prefs,
+    setPref(key, val) {
+      state.prefs[key] = val;
+      save(state);
     },
-    addProject(e) {
-      (t.projects.push(e), save(t));
+
+    // Projects Cache & Local Handlers
+    setProjects(projects) {
+      state.projects = projects || [];
+      save(state);
     },
-    approveProposal(e, s) {
-      const r = this.updateProject(e, {
+    getProjects: (filterFn) => (filterFn ? state.projects.filter(filterFn) : state.projects),
+    getProject: (id) => state.projects.find((p) => p.id === id || String(p.id) === String(id)),
+    addProject(project) {
+      state.projects.push(project);
+      save(state);
+      return project;
+    },
+    updateProject(id, updates) {
+      const idx = state.projects.findIndex((p) => p.id === id || String(p.id) === String(id));
+      if (idx !== -1) {
+        state.projects[idx] = { ...state.projects[idx], ...updates };
+        save(state);
+        return true;
+      }
+      return false;
+    },
+
+    // Proposal approvals
+    approveProposal(id, feedback) {
+      const updated = this.updateProject(id, {
         status: "approved",
         proposalStatus: "approved",
         approvedAt: new Date().toISOString(),
-        teacherFeedback: s || "Approved.",
-        startDate: new Date().toISOString().split("T")[0],
+        teacherFeedback: feedback || "Approved.",
       });
-      return (
-        r &&
-          (this.addAuditLog(
-            "u1",
-            "APPROVE_PROJECT",
-            "project",
-            e,
-            `Project approved. Feedback: ${s}`,
-          ),
-          this.addActivityLog(
-            "u1",
-            "approved_project",
-            "project",
-            e,
-            this.getProject(e)?.title,
-            "bi-check-circle",
-            "success",
-          ),
-          this.addNotification({
-            userId: this.getProject(e)?.leaderId,
-            type: "approval",
-            title: "Project Approved!",
-            body: `Your project "${this.getProject(e)?.title}" has been approved.`,
-            link: "project-details.html?id=" + e,
-          }),
-          save(t)),
-        r
-      );
+      if (updated && typeof FDApi !== "undefined") {
+        FDApi.projects.approve(id, feedback).catch((err) => console.warn("API approve sync:", err));
+      }
+      return updated;
     },
-    rejectProposal(e, s, r) {
-      const i = this.updateProject(e, {
+    rejectProposal(id, feedback, reason) {
+      const updated = this.updateProject(id, {
         status: "rejected",
         proposalStatus: "rejected",
         rejectedAt: new Date().toISOString(),
-        teacherFeedback: s,
-        rejectionReason: r,
+        teacherFeedback: feedback,
+        rejectionReason: reason,
       });
-      return (
-        i &&
-          (this.addAuditLog(
-            "u1",
-            "REJECT_PROJECT",
-            "project",
-            e,
-            `Project rejected. Reason: ${r}`,
-          ),
-          this.addActivityLog(
-            "u1",
-            "rejected_project",
-            "project",
-            e,
-            this.getProject(e)?.title,
-            "bi-x-circle",
-            "danger",
-          ),
-          this.addNotification({
-            userId: this.getProject(e)?.leaderId,
-            type: "rejection",
-            title: "Project Proposal Rejected",
-            body: `Your proposal "${this.getProject(e)?.title}" was not approved. Check the feedback.`,
-            link: "leader-project-proposals.html",
-          }),
-          save(t)),
-        i
-      );
+      if (updated && typeof FDApi !== "undefined") {
+        FDApi.projects.reject(id, feedback, reason).catch((err) => console.warn("API reject sync:", err));
+      }
+      return updated;
     },
-    requestRevision(e, s) {
-      const r = this.updateProject(e, {
+    requestRevision(id, feedback) {
+      const updated = this.updateProject(id, {
         status: "revision",
         proposalStatus: "revision",
         revisionRequestedAt: new Date().toISOString(),
-        teacherFeedback: s,
+        teacherFeedback: feedback,
       });
-      return (
-        r &&
-          (this.addAuditLog(
-            "u1",
-            "REQUEST_REVISION",
-            "project",
-            e,
-            `Revision requested. Feedback: ${s}`,
-          ),
-          this.addActivityLog(
-            "u1",
-            "requested_revision",
-            "project",
-            e,
-            this.getProject(e)?.title,
-            "bi-arrow-counterclockwise",
-            "warning",
-          ),
-          this.addNotification({
-            userId: this.getProject(e)?.leaderId,
-            type: "revision",
-            title: "Revision Requested",
-            body: `Dr. Mitchell requested revisions for "${this.getProject(e)?.title}".`,
-            link: "leader-project-proposals.html",
-          }),
-          save(t)),
-        r
-      );
+      if (updated && typeof FDApi !== "undefined") {
+        FDApi.projects.requestRevision(id, feedback).catch((err) => console.warn("API revision sync:", err));
+      }
+      return updated;
     },
-    getTasks: (e) => (e ? t.tasks.filter(e) : t.tasks),
-    getTask: (e) => t.tasks.find((t) => t.id === e),
-    addTask(e) {
-      const s = {
-        id: "tk" + Date.now(),
-        ...e,
+
+    // Tasks
+    setTasks(tasks) {
+      state.tasks = tasks || [];
+      save(state);
+    },
+    getTasks: (filterFn) => (filterFn ? state.tasks.filter(filterFn) : state.tasks),
+    getTask: (id) => state.tasks.find((t) => t.id === id || String(t.id) === String(id)),
+    addTask(task) {
+      const newTask = {
+        id: task.id || "tk" + Date.now(),
+        ...task,
         createdAt: new Date().toISOString(),
       };
-      return (t.tasks.push(s), save(t), s);
+      state.tasks.push(newTask);
+      save(state);
+      return newTask;
     },
-    updateTask(e, s) {
-      const r = t.tasks.findIndex((t) => t.id === e);
-      return -1 !== r && ((t.tasks[r] = { ...t.tasks[r], ...s }), save(t), !0);
+    updateTask(id, updates) {
+      const idx = state.tasks.findIndex((t) => t.id === id || String(t.id) === String(id));
+      if (idx !== -1) {
+        state.tasks[idx] = { ...state.tasks[idx], ...updates };
+        save(state);
+        return true;
+      }
+      return false;
     },
-    moveTask(e, t) {
-      return this.updateTask(e, {
-        column: t,
-        status:
-          {
-            backlog: "backlog",
-            todo: "todo",
-            progress: "in-progress",
-            review: "review",
-            done: "done",
-          }[t] || t,
-        completedAt: "done" === t ? new Date().toISOString() : null,
+    moveTask(id, col) {
+      const statusMap = {
+        backlog: "backlog",
+        todo: "todo",
+        progress: "in-progress",
+        review: "review",
+        done: "done",
+      };
+      const status = statusMap[col] || col;
+      if (typeof FDApi !== "undefined") {
+        FDApi.tasks.updateStatus(id, status).catch((err) => console.warn("API task move sync:", err));
+      }
+      return this.updateTask(id, {
+        column: col,
+        status: status,
+        completedAt: status === "done" ? new Date().toISOString() : null,
       });
     },
-    deleteTask(e) {
-      ((t.tasks = t.tasks.filter((t) => t.id !== e)), save(t));
+    deleteTask(id) {
+      state.tasks = state.tasks.filter((t) => t.id !== id && String(t.id) !== String(id));
+      save(state);
+      if (typeof FDApi !== "undefined") {
+        FDApi.tasks.delete(id).catch((err) => console.warn("API task delete sync:", err));
+      }
     },
-    getDeliverables: (e) => (e ? t.deliverables.filter(e) : t.deliverables),
-    updateDeliverable(e, s) {
-      const r = t.deliverables.findIndex((t) => t.id === e);
-      return (
-        -1 !== r &&
-        ((t.deliverables[r] = { ...t.deliverables[r], ...s }), save(t), !0)
-      );
+
+    // Deliverables
+    getDeliverables: (filterFn) => (filterFn ? state.deliverables.filter(filterFn) : state.deliverables),
+    setDeliverables(deliverables) {
+      state.deliverables = deliverables || [];
+      save(state);
     },
-    acceptDeliverable(e, s) {
-      return this.updateDeliverable(e, {
-        status: "accepted",
-        reviewedAt: new Date().toISOString(),
-        reviewedBy: t.currentUserId,
-        feedback: s,
-      });
+    updateDeliverable(id, updates) {
+      const idx = state.deliverables.findIndex((d) => d.id === id || String(d.id) === String(id));
+      if (idx !== -1) {
+        state.deliverables[idx] = { ...state.deliverables[idx], ...updates };
+        save(state);
+        return true;
+      }
+      return false;
     },
-    requestDeliverableRevision(e, s) {
-      return this.updateDeliverable(e, {
-        status: "revision-requested",
-        reviewedAt: new Date().toISOString(),
-        reviewedBy: t.currentUserId,
-        feedback: s,
-      });
-    },
-    addDeliverable(e) {
-      const s = {
-        id: "d" + Date.now(),
+    addDeliverable(d) {
+      const item = {
+        id: d.id || "d" + Date.now(),
         submittedAt: new Date().toISOString(),
         status: "pending-review",
         version: 1,
-        ...e,
+        ...d,
       };
-      return (t.deliverables.unshift(s), save(t), s);
+      state.deliverables.unshift(item);
+      save(state);
+      return item;
     },
-    getNotifications(e) {
-      const s = e || t.currentUserId;
-      return t.notifications.filter((e) => e.userId === s);
+
+    // Notifications
+    getNotifications(userId) {
+      const targetUser = userId || state.currentUserId;
+      return state.notifications.filter((n) => !targetUser || n.userId === targetUser);
     },
-    getUnreadCount(e) {
-      return this.getNotifications(e).filter((e) => !e.read).length;
+    setNotifications(notifications) {
+      state.notifications = notifications || [];
+      save(state);
     },
-    markNotificationRead(e) {
-      const s = t.notifications.find((t) => t.id === e);
-      s && ((s.read = !0), save(t));
+    getUnreadCount(userId) {
+      return this.getNotifications(userId).filter((n) => !n.read).length;
     },
-    markAllNotificationsRead(e) {
-      const s = e || t.currentUserId;
-      (t.notifications.forEach((e) => {
-        e.userId === s && (e.read = !0);
-      }),
-        save(t));
+    markNotificationRead(id) {
+      const notif = state.notifications.find((n) => n.id === id);
+      if (notif) {
+        notif.read = true;
+        save(state);
+        if (typeof FDApi !== "undefined") {
+          FDApi.notifications.markAsRead(id).catch((err) => console.warn("API notif sync:", err));
+        }
+      }
     },
-    addNotification(e) {
-      const s = "n" + Date.now();
-      (t.notifications.unshift({
-        id: s,
-        read: !1,
+    markAllNotificationsRead(userId) {
+      const targetUser = userId || state.currentUserId;
+      state.notifications.forEach((n) => {
+        if (!targetUser || n.userId === targetUser) n.read = true;
+      });
+      save(state);
+      if (typeof FDApi !== "undefined") {
+        FDApi.notifications.markAllAsRead().catch((err) => console.warn("API notifs sync:", err));
+      }
+    },
+    addNotification(notif) {
+      state.notifications.unshift({
+        id: "n" + Date.now(),
+        read: false,
         createdAt: new Date().toISOString(),
-        ...e,
-      }),
-        save(t));
+        ...notif,
+      });
+      save(state);
     },
-    getActivityLog: (e) => (e ? t.activityLog.filter(e) : t.activityLog),
-    addActivityLog(e, s, r, i, a, o, n) {
-      (t.activityLog.unshift({
+
+    // Activity Log & Audit
+    getActivityLog: (filterFn) => (filterFn ? state.activityLog.filter(filterFn) : state.activityLog),
+    setActivityLog(logs) {
+      state.activityLog = logs || [];
+      save(state);
+    },
+    addActivityLog(userId, action, entity, entityId, entityTitle, icon, color) {
+      state.activityLog.unshift({
         id: "a" + Date.now(),
-        userId: e,
-        action: s,
-        entity: r,
-        entityId: i,
-        entityTitle: a,
+        userId,
+        action,
+        entity,
+        entityId,
+        entityTitle,
         timestamp: new Date().toISOString(),
-        icon: o || "bi-activity",
-        color: n || "primary",
-      }),
-        save(t));
+        icon: icon || "bi-activity",
+        color: color || "primary",
+      });
+      save(state);
     },
-    getAuditLogs: () => t.auditLogs,
-    addAuditLog(e, s, r, i, a) {
-      const o = t.users.find((t) => t.id === e);
-      (t.auditLogs.unshift({
+    getAuditLogs: () => state.auditLogs,
+    setAuditLogs(logs) {
+      state.auditLogs = logs || [];
+      save(state);
+    },
+    addAuditLog(userId, action, target, targetId, details) {
+      const user = state.users.find((u) => u.id === userId);
+      state.auditLogs.unshift({
         id: "al" + Date.now(),
-        actor: o?.name || "Unknown",
-        actorId: e,
-        action: s,
-        target: r + ":" + i,
-        targetId: i,
+        actor: user?.name || "System User",
+        actorId: userId,
+        action,
+        target: target + ":" + targetId,
+        targetId,
         timestamp: new Date().toISOString(),
-        ip: "192.168.1.x",
-        details: a,
-      }),
-        save(t));
+        ip: "Client",
+        details,
+      });
+      save(state);
     },
-    getFiles: (e) => (e ? t.files.filter(e) : t.files),
-    addFile(e) {
-      const s = "f" + Date.now();
-      (t.files.unshift({ id: s, uploadedAt: new Date().toISOString(), ...e }),
-        save(t));
+
+    // Files
+    getFiles: (filterFn) => (filterFn ? state.files.filter(filterFn) : state.files),
+    setFiles(files) {
+      state.files = files || [];
+      save(state);
     },
-    deleteFile(e) {
-      const s = t.files.findIndex((t) => t.id === e);
-      return -1 !== s && (t.files.splice(s, 1), save(t), !0);
+    addFile(file) {
+      state.files.unshift({
+        id: file.id || "f" + Date.now(),
+        uploadedAt: new Date().toISOString(),
+        ...file,
+      });
+      save(state);
     },
-    getUsers: (e) => (e ? t.users.filter(e) : t.users),
-    getUser: (e) => t.users.find((t) => t.id === e),
-    getTeams: (e) => (e ? t.teams.filter(e) : t.teams),
-    getTeam: (e) => t.teams.find((t) => t.id === e),
-    updateTeam(e, s) {
-      const r = t.teams.findIndex((t) => t.id === e);
-      return -1 !== r && ((t.teams[r] = { ...t.teams[r], ...s }), save(t), !0);
+    deleteFile(id) {
+      const idx = state.files.findIndex((f) => f.id === id || String(f.id) === String(id));
+      if (idx !== -1) {
+        state.files.splice(idx, 1);
+        save(state);
+        return true;
+      }
+      return false;
     },
-    getConversations: () => t.messages,
-    getConversation: (e) => t.messages.find((t) => t.id === e),
-    sendMessage(e, s) {
-      const r = this.getConversation(e);
-      r &&
-        (r.messages.push({
-          from: t.currentUserId,
-          text: s,
+
+    // Users & Teams
+    getUsers: (filterFn) => (filterFn ? state.users.filter(filterFn) : state.users),
+    getUser: (id) => state.users.find((u) => u.id === id || String(u.id) === String(id)),
+    addUser(user) {
+      const newUser = {
+        id: user.id || "u" + (state.users.length + 1),
+        ...user,
+      };
+      state.users.push(newUser);
+      save(state);
+      return newUser;
+    },
+    setUsers(users) {
+      state.users = users || [];
+      save(state);
+    },
+    getTeams: (filterFn) => (filterFn ? state.teams.filter(filterFn) : state.teams),
+    getTeam: (id) => state.teams.find((t) => t.id === id || String(t.id) === String(id)),
+    addTeam(team) {
+      const newTeam = {
+        id: team.id || "t" + (state.teams.length + 1),
+        ...team,
+      };
+      state.teams.push(newTeam);
+      save(state);
+      return newTeam;
+    },
+    setTeams(teams) {
+      state.teams = teams || [];
+      save(state);
+    },
+    updateTeam(id, updates) {
+      const idx = state.teams.findIndex((t) => t.id === id || String(t.id) === String(id));
+      if (idx !== -1) {
+        state.teams[idx] = { ...state.teams[idx], ...updates };
+        save(state);
+        return true;
+      }
+      return false;
+    },
+
+    // Messages
+    getConversations: () => state.messages,
+    getConversation: (id) => state.messages.find((m) => m.id === id),
+    sendMessage(convId, text) {
+      const conv = this.getConversation(convId);
+      if (conv) {
+        conv.messages.push({
+          from: state.currentUserId,
+          text,
           time: new Date().toISOString(),
-        }),
-        (r.lastMessage = s),
-        (r.lastTime = new Date().toISOString()),
-        save(t));
+        });
+        conv.lastMessage = text;
+        conv.lastTime = new Date().toISOString();
+        save(state);
+      }
     },
-    getInvitations: (e) => (e ? t.invitations.filter(e) : t.invitations),
-    addInvitation(e) {
-      const s = "inv" + Date.now();
-      return (
-        t.invitations.push({
-          id: s,
-          sentAt: new Date().toISOString(),
-          status: "pending",
-          ...e,
-        }),
-        save(t),
-        s
-      );
+
+    // Invitations
+    getInvitations: (filterFn) => (filterFn ? state.invitations.filter(filterFn) : state.invitations),
+    addInvitation(inv) {
+      const id = "inv" + Date.now();
+      state.invitations.push({
+        id,
+        sentAt: new Date().toISOString(),
+        status: "pending",
+        ...inv,
+      });
+      save(state);
+      return id;
     },
-    getPrefs: () => t.prefs,
-    setPref(e, s) {
-      ((t.prefs[e] = s), save(t));
-    },
-    relativeTime(e) {
-      const t = new Date(e),
-        s = new Date(),
-        r = Math.floor((s - t) / 1e3);
+
+    // Utilities
+    relativeTime(isoString) {
+      if (!isoString) return "";
+      const t = new Date(isoString);
+      const s = new Date();
+      const r = Math.floor((s - t) / 1000);
       return r < 60
         ? "just now"
         : r < 3600
-          ? Math.floor(r / 60) + "m ago"
-          : r < 86400
-            ? Math.floor(r / 3600) + "h ago"
-            : r < 604800
-              ? Math.floor(r / 86400) + "d ago"
-              : t.toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                });
+        ? Math.floor(r / 60) + "m ago"
+        : r < 86400
+        ? Math.floor(r / 3600) + "h ago"
+        : r < 604800
+        ? Math.floor(r / 86400) + "d ago"
+        : t.toLocaleDateString("en-US", { month: "short", day: "numeric" });
     },
-    userName: (e) => t.users.find((t) => t.id === e)?.name || "Unknown",
-    userAvatar: (e) => t.users.find((t) => t.id === e)?.avatar || "??",
+    userName: (id) => state.users.find((u) => u.id === id || String(u.id) === String(id))?.name || "Unknown",
+    userAvatar: (id) => state.users.find((u) => u.id === id || String(u.id) === String(id))?.avatar || "??",
     getStats() {
-      const e = t.projects,
-        s = t.tasks,
-        r = t.users,
-        i = new Date();
+      const p = state.projects;
+      const t = state.tasks;
+      const u = state.users;
+      const now = new Date();
       return {
-        totalProjects: e.length,
-        approved: e.filter((e) => "approved" === e.proposalStatus).length,
-        pending: e.filter((e) => "pending" === e.proposalStatus).length,
-        rejected: e.filter((e) => "rejected" === e.proposalStatus).length,
-        revision: e.filter((e) => "revision" === e.proposalStatus).length,
-        completed: e.filter((e) => "completed" === e.status).length,
-        totalUsers: r.length,
-        totalTasks: s.length,
-        openTasks: s.filter((e) => "done" !== e.status).length,
-        overdueTasks: s.filter(
-          (e) => "done" !== e.status && e.dueDate && new Date(e.dueDate) < i,
-        ).length,
-        doneTasks: s.filter((e) => "done" === e.status).length,
+        totalProjects: p.length,
+        approved: p.filter((item) => "approved" === item.proposalStatus).length,
+        pending: p.filter((item) => "pending" === item.proposalStatus).length,
+        rejected: p.filter((item) => "rejected" === item.proposalStatus).length,
+        revision: p.filter((item) => "revision" === item.proposalStatus).length,
+        completed: p.filter((item) => "completed" === item.status).length,
+        totalUsers: u.length,
+        totalTasks: t.length,
+        openTasks: t.filter((item) => "done" !== item.status).length,
+        overdueTasks: t.filter((item) => "done" !== item.status && item.dueDate && new Date(item.dueDate) < now).length,
+        doneTasks: t.filter((item) => "done" === item.status).length,
       };
     },
   };

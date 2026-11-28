@@ -1,14 +1,10 @@
 /**
  * FlowDesk API Service Layer
- * Designed for Laravel REST API / Sanctum Integration
+ * Fully configured for Laravel REST API & Laravel Sanctum
  */
 const FDApi = (() => {
-  // Configuration
   const CONFIG = {
-    // Change this to your Laravel API base URL (e.g. 'http://127.0.0.1:8000/api')
     baseUrl: 'http://127.0.0.1:8000/api',
-    // Toggle between mock local data (state.js) and real Laravel backend
-    useBackend: false,
     tokenKey: 'flowdesk_token',
     userKey: 'flowdesk_user',
   };
@@ -42,7 +38,6 @@ const FDApi = (() => {
     }
   }
 
-  // Base HTTP Request Wrapper
   async function request(endpoint, options = {}) {
     const url = `${CONFIG.baseUrl}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
     const token = getToken();
@@ -56,7 +51,6 @@ const FDApi = (() => {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    // Default to JSON body if payload provided and not FormData
     if (options.body && !(options.body instanceof FormData)) {
       headers['Content-Type'] = 'application/json';
       options.body = JSON.stringify(options.body);
@@ -68,11 +62,12 @@ const FDApi = (() => {
 
       if (!response.ok) {
         if (response.status === 401) {
-          // Token expired or invalid
           setToken(null);
           setStoredUser(null);
-          if (!window.location.pathname.endsWith('login.html') && !window.location.pathname.endsWith('register.html')) {
-            window.location.href = '/login.html';
+          const currentPath = window.location.pathname;
+          if (!currentPath.endsWith('login.html') && !currentPath.endsWith('register.html') && !currentPath.endsWith('index.html')) {
+            const isSub = currentPath.includes('/admin/') || currentPath.includes('/leader/') || currentPath.includes('/member/') || currentPath.includes('/shared/');
+            window.location.href = (isSub ? '../' : '') + 'login.html';
           }
         }
         const error = new Error(data.message || `Request failed with status ${response.status}`);
@@ -83,12 +78,11 @@ const FDApi = (() => {
 
       return data;
     } catch (err) {
-      console.error(`[FDApi Error] ${endpoint}:`, err);
+      console.error(`[FDApi] ${endpoint} failed:`, err);
       throw err;
     }
   }
 
-  // HTTP Helper methods
   const http = {
     get: (endpoint, params) => {
       let query = '';
@@ -103,83 +97,122 @@ const FDApi = (() => {
     delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
   };
 
-  // Service Endpoints
   return {
     config: CONFIG,
-    setUseBackend(val) {
-      CONFIG.useBackend = !!val;
+    setBaseUrl(url) {
+      CONFIG.baseUrl = url;
     },
-    isUsingBackend: () => CONFIG.useBackend,
     getToken,
     setToken,
     getStoredUser,
     setStoredUser,
+    isAuthenticated: () => !!getToken(),
 
-    // Authentication Endpoints (Laravel Sanctum)
+    // Authentication Endpoints
     auth: {
       async login(email, password) {
-        if (!CONFIG.useBackend) {
-          // Fallback demo mock
-          return {
-            token: 'demo-token-' + Date.now(),
-            user: FDState.getCurrentUser(),
-          };
-        }
         const res = await http.post('/login', { email, password });
         if (res.token) setToken(res.token);
         if (res.user) setStoredUser(res.user);
         return res;
       },
       async register(data) {
-        if (!CONFIG.useBackend) {
-          return { success: true };
-        }
         const res = await http.post('/register', data);
         if (res.token) setToken(res.token);
         if (res.user) setStoredUser(res.user);
         return res;
       },
       async logout() {
-        if (CONFIG.useBackend && getToken()) {
+        if (getToken()) {
           try {
             await http.post('/logout');
           } catch (e) {
-            console.warn('Logout API call failed:', e);
+            console.warn('Logout API failed:', e);
           }
         }
         setToken(null);
         setStoredUser(null);
       },
       async me() {
-        if (!CONFIG.useBackend) return FDState.getCurrentUser();
-        return http.get('/user');
+        const user = await http.get('/user');
+        if (user) setStoredUser(user);
+        return user;
       },
     },
 
-    // Projects API
+    // Projects CRUD
     projects: {
-      getAll: (params) => CONFIG.useBackend ? http.get('/projects', params) : Promise.resolve(FDState.getProjects()),
-      getById: (id) => CONFIG.useBackend ? http.get(`/projects/${id}`) : Promise.resolve(FDState.getProject(id)),
-      create: (data) => CONFIG.useBackend ? http.post('/projects', data) : Promise.resolve(FDState.addProject(data)),
-      update: (id, data) => CONFIG.useBackend ? http.put(`/projects/${id}`, data) : Promise.resolve(FDState.updateProject(id, data)),
-      delete: (id) => CONFIG.useBackend ? http.delete(`/projects/${id}`) : Promise.resolve(true),
+      getAll: (params) => http.get('/projects', params),
+      getById: (id) => http.get(`/projects/${id}`),
+      create: (data) => http.post('/projects', data),
+      update: (id, data) => http.put(`/projects/${id}`, data),
+      delete: (id) => http.delete(`/projects/${id}`),
+      approve: (id, feedback) => http.post(`/projects/${id}/approve`, { feedback }),
+      reject: (id, feedback, reason) => http.post(`/projects/${id}/reject`, { feedback, reason }),
+      requestRevision: (id, feedback) => http.post(`/projects/${id}/revision`, { feedback }),
     },
 
-    // Tasks API
+    // Tasks CRUD
     tasks: {
-      getAll: (params) => CONFIG.useBackend ? http.get('/tasks', params) : Promise.resolve(FDState.getTasks ? FDState.getTasks() : []),
-      getById: (id) => CONFIG.useBackend ? http.get(`/tasks/${id}`) : Promise.resolve(null),
-      create: (data) => CONFIG.useBackend ? http.post('/tasks', data) : Promise.resolve(null),
-      update: (id, data) => CONFIG.useBackend ? http.put(`/tasks/${id}`, data) : Promise.resolve(null),
-      delete: (id) => CONFIG.useBackend ? http.delete(`/tasks/${id}`) : Promise.resolve(true),
+      getAll: (params) => http.get('/tasks', params),
+      getById: (id) => http.get(`/tasks/${id}`),
+      create: (data) => http.post('/tasks', data),
+      update: (id, data) => http.put(`/tasks/${id}`, data),
+      delete: (id) => http.delete(`/tasks/${id}`),
+      updateStatus: (id, status) => http.patch(`/tasks/${id}/status`, { status }),
     },
 
-    // Users & Teams
-    users: {
-      getAll: () => CONFIG.useBackend ? http.get('/users') : Promise.resolve(FDState.getUsers ? FDState.getUsers() : []),
-    },
+    // Teams CRUD
     teams: {
-      getAll: () => CONFIG.useBackend ? http.get('/teams') : Promise.resolve(FDState.getTeams ? FDState.getTeams() : []),
+      getAll: (params) => http.get('/teams', params),
+      getById: (id) => http.get(`/teams/${id}`),
+      create: (data) => http.post('/teams', data),
+      update: (id, data) => http.put(`/teams/${id}`, data),
+      delete: (id) => http.delete(`/teams/${id}`),
+    },
+
+    // Users
+    users: {
+      getAll: (params) => http.get('/users', params),
+      getById: (id) => http.get(`/users/${id}`),
+      create: (data) => http.post('/users', data),
+      update: (id, data) => http.put(`/users/${id}`, data),
+      delete: (id) => http.delete(`/users/${id}`),
+    },
+
+    // Deliverables / Submissions
+    deliverables: {
+      getAll: (params) => http.get('/deliverables', params),
+      create: (data) => http.post('/deliverables', data),
+      update: (id, data) => http.put(`/deliverables/${id}`, data),
+    },
+
+    // Files (Supports multipart uploads)
+    files: {
+      getAll: (params) => http.get('/files', params),
+      upload: (formData) => request('/files', { method: 'POST', body: formData }),
+      delete: (id) => http.delete(`/files/${id}`),
+    },
+
+    // Notifications
+    notifications: {
+      getAll: () => http.get('/notifications'),
+      markAsRead: (id) => http.patch(`/notifications/${id}/read`),
+      markAllAsRead: () => http.post('/notifications/mark-all-read'),
+    },
+
+    // Messages
+    messages: {
+      getAll: (params) => http.get('/messages', params),
+      send: (data) => http.post('/messages', data),
+    },
+
+    // Activity & Audit Logs
+    activity: {
+      getAll: (params) => http.get('/activities', params),
+    },
+    audit: {
+      getAll: (params) => http.get('/audit-logs', params),
     },
   };
 })();

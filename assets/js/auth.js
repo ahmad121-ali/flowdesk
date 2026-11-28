@@ -1,5 +1,5 @@
 /**
- * Authentication handling (Supports Laravel API + Quick Demo Mock)
+ * Authentication handling for Laravel API
  */
 
 function getRedirectUrlForRole(role) {
@@ -10,12 +10,6 @@ function getRedirectUrlForRole(role) {
     member: 'member/dashboard.html',
   };
   return routes[role] || 'member/dashboard.html';
-}
-
-function loginAs(userId) {
-  FDState.switchUser(userId);
-  const user = FDState.getCurrentUser();
-  window.location.href = getRedirectUrlForRole(user?.role);
 }
 
 async function handleLogin(event) {
@@ -34,29 +28,21 @@ async function handleLogin(event) {
   }
 
   try {
-    if (FDApi.isUsingBackend()) {
-      const res = await FDApi.auth.login(email, password);
-      FDToast.success('Login Successful', `Welcome back, ${res.user?.name || 'User'}!`);
-      const targetRole = res.user?.role || 'member';
-      setTimeout(() => {
-        window.location.href = getRedirectUrlForRole(targetRole);
-      }, 700);
-    } else {
-      // Demo fallback: check if user exists in mock state
-      const users = (FDState.getUsers ? FDState.getUsers() : []) || [];
-      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-      if (user) {
-        FDState.switchUser(user.id);
-        FDToast.success('Demo Login Successful', `Welcome back, ${user.name}!`);
-        setTimeout(() => {
-          window.location.href = getRedirectUrlForRole(user.role);
-        }, 700);
-      } else {
-        FDToast.error('Account Not Found', 'No mock account matches this email. Try quick demo buttons below.');
-      }
+    const res = await FDApi.auth.login(email, password);
+    const user = res.user || FDApi.getStoredUser();
+    
+    // Sync current session with local state cache
+    if (user && typeof FDState !== 'undefined') {
+      FDState.setCurrentUser(user);
     }
+
+    FDToast.success('Login Successful', `Welcome back, ${user?.name || 'User'}!`);
+    const targetRole = user?.role || 'member';
+    setTimeout(() => {
+      window.location.href = getRedirectUrlForRole(targetRole);
+    }, 700);
   } catch (err) {
-    FDToast.error('Authentication Failed', err.message || 'Invalid credentials.');
+    FDToast.error('Authentication Failed', err.message || 'Invalid email or password.');
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
@@ -74,8 +60,8 @@ async function handleRegister(event) {
   const dept = document.getElementById('reg-dept')?.value.trim() || 'Computer Science';
   const submitBtn = document.getElementById('btn-register-submit');
 
-  if (!name || !email) {
-    return FDToast.error('Validation Error', 'Please provide your name and email address.');
+  if (!name || !email || !password) {
+    return FDToast.error('Validation Error', 'Please fill in all required fields.');
   }
 
   if (submitBtn) {
@@ -84,47 +70,21 @@ async function handleRegister(event) {
   }
 
   try {
-    if (FDApi.isUsingBackend()) {
-      const res = await FDApi.auth.register({
-        name,
-        email,
-        password,
-        role,
-        department: dept,
-      });
-      FDToast.success('Account Created', `Welcome to FlowDesk, ${name}!`);
-      setTimeout(() => {
-        window.location.href = getRedirectUrlForRole(role);
-      }, 1000);
-    } else {
-      // Mock register
-      const initials = name
-        .split(' ')
-        .map((e) => e[0])
-        .join('')
-        .substring(0, 2)
-        .toUpperCase() || 'U';
-      const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#8b5cf6'];
-      const color = colors[Math.floor(Math.random() * colors.length)];
-
-      const newUser = {
-        name,
-        email,
-        role,
-        department: dept,
-        avatar: initials,
-        avatarColor: color,
-        status: 'active',
-        joined: new Date().toISOString().split('T')[0],
-      };
-
-      const created = FDState.addUser(newUser);
-      FDState.switchUser(created.id);
-      FDToast.success('Account Created', `Welcome to FlowDesk, ${name}!`);
-      setTimeout(() => {
-        window.location.href = getRedirectUrlForRole(role);
-      }, 1000);
+    const res = await FDApi.auth.register({
+      name,
+      email,
+      password,
+      role,
+      department: dept,
+    });
+    const user = res.user || FDApi.getStoredUser();
+    if (user && typeof FDState !== 'undefined') {
+      FDState.setCurrentUser(user);
     }
+    FDToast.success('Account Created', `Welcome to FlowDesk, ${name}!`);
+    setTimeout(() => {
+      window.location.href = getRedirectUrlForRole(role);
+    }, 900);
   } catch (err) {
     FDToast.error('Registration Failed', err.message || 'Could not register account.');
   } finally {
@@ -133,4 +93,14 @@ async function handleRegister(event) {
       submitBtn.innerHTML = '<i class="bi bi-person-plus-fill me-1"></i> Register & Enter Dashboard';
     }
   }
+}
+
+async function handleLogout() {
+  try {
+    await FDApi.auth.logout();
+  } catch (e) {
+    console.warn(e);
+  }
+  const isSub = window.location.pathname.includes('/admin/') || window.location.pathname.includes('/leader/') || window.location.pathname.includes('/member/') || window.location.pathname.includes('/shared/');
+  window.location.href = (isSub ? '../' : '') + 'login.html';
 }

@@ -191,7 +191,7 @@ function handleCreateTeamSubmit(e) {
       inviteCode: d,
       status: "active",
     };
-  (FD_MOCK.teams.push(i),
+  (FDState.addTeam ? FDState.addTeam(i) : null,
     FDToast.success("Team Created", `${t} created with invite code ${d}.`),
     FDModal.close("modal-create-team"),
     e.target.reset(),
