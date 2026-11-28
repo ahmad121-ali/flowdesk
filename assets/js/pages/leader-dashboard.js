@@ -1,16 +1,16 @@
 let doughnutChartInstance = null,
   workloadChartInstance = null;
 function renderDashboardStats() {
-  const e = FDState.getProject("p1"),
-    t = FDState.getProjects((e) => "u2" === e.leaderId || "t1" === e.teamId),
-    n = FDState.getTasks((e) => "p1" === e.projectId),
+  const e = FDState.getProjects()[0],
+    t = FDState.getProjects(),
+    n = FDState.getTasks((e) => ((FDState.getProjects()[0] && FDState.getProjects()[0].id) || 1) === e.projectId),
     a = n.filter((e) => "done" !== e.status),
     s = n.filter((e) => "in-progress" === e.status),
     d = n.filter((e) => "todo" === e.status || "backlog" === e.status),
     r = n.filter(
       (e) => "done" !== e.status && e.dueDate && isOverdue(e.dueDate),
     ),
-    o = FDState.getTeam("t1"),
+    o = FDState.getTeams()[0],
     i = o ? o.memberIds.length : 4;
   ((document.getElementById("stat-projects-count").textContent = t.length),
     (document.getElementById("stat-members-count").textContent = i),
@@ -33,7 +33,7 @@ function renderUpcomingDeadlines() {
   const e = document.getElementById("upcoming-deadlines-container");
   if (!e) return;
   const t = FDState.getTasks(
-    (e) => "p1" === e.projectId && "done" !== e.status,
+    (e) => ((FDState.getProjects()[0] && FDState.getProjects()[0].id) || 1) === e.projectId && "done" !== e.status,
   );
   t.sort(
     (e, t) => new Date(e.dueDate || "2099") - new Date(t.dueDate || "2099"),
@@ -64,7 +64,7 @@ function renderUpcomingDeadlines() {
 function renderTeamMembers() {
   const e = document.getElementById("team-members-grid");
   if (!e) return;
-  const t = FDState.getTasks((e) => "p1" === e.projectId);
+  const t = FDState.getTasks((e) => ((FDState.getProjects()[0] && FDState.getProjects()[0].id) || 1) === e.projectId);
   e.innerHTML = ["u2", "u5", "u6", "u7"]
     .map((e) => {
       const n = FDState.getUser(e);

@@ -6,7 +6,7 @@ function getFilteredTasks() {
     t = document.getElementById("filter-assignee")?.value || "",
     s = document.getElementById("filter-priority")?.value || "",
     a = document.getElementById("filter-status")?.value || "",
-    n = document.getElementById("filter-project")?.value || "p1";
+    n = document.getElementById("filter-project")?.value || (FDState.getProjects()[0] && FDState.getProjects()[0].id);
   return FDState.getTasks((d) => {
     if ("all" !== n && d.projectId !== n) return !1;
     if (t && d.assigneeId !== t) return !1;
@@ -22,7 +22,7 @@ function getFilteredTasks() {
   });
 }
 function renderStats() {
-  const e = FDState.getTasks((e) => "p1" === e.projectId),
+  const e = FDState.getTasks((e) => ((FDState.getProjects()[0] && FDState.getProjects()[0].id) || 1) === e.projectId),
     t = e.filter((e) => "done" !== e.status),
     s = e.filter((e) => "in-progress" === e.status),
     a = e.filter((e) => "done" === e.status),
@@ -79,7 +79,7 @@ function resetFilters() {
     (document.getElementById("filter-assignee").value = ""),
     (document.getElementById("filter-priority").value = ""),
     (document.getElementById("filter-status").value = ""),
-    (document.getElementById("filter-project").value = "p1"),
+    (document.getElementById("filter-project").value = ((FDState.getProjects()[0] && FDState.getProjects()[0].id) || 1)),
     renderTasksTable());
 }
 function toggleSelectTask(e, t) {

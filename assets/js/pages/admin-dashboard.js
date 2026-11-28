@@ -168,7 +168,7 @@ function handleQuickCreateProject(e) {
       "Title and Description are required.",
     );
   const i = FDState.getUser(a),
-    o = i?.teamId || "t1",
+    o = i?.teamId || ((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1),
     l = r
       ? r
           .split(",")
@@ -184,7 +184,7 @@ function handleQuickCreateProject(e) {
       proposalStatus: "approved",
       leaderId: a,
       teamId: o,
-      teacherId: "u1",
+      teacherId: FDState.getCurrentUser().id,
       technologies: l,
       objectives: [
         "Complete development deliverables",
@@ -205,7 +205,7 @@ function handleQuickCreateProject(e) {
     };
   (FDState.addProject(c),
     FDState.addActivityLog(
-      "u1",
+      FDState.getCurrentUser().id,
       "created_project",
       "project",
       c.id,

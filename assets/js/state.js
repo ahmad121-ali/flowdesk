@@ -132,57 +132,89 @@ const FDState = (() => {
       save(state);
     },
     getProjects: (filterFn) => (filterFn ? state.projects.filter(filterFn) : state.projects),
-    getProject: (id) => state.projects.find((p) => p.id === id || String(p.id) === String(id)),
-    addProject(project) {
+    getProject: (id) => {
+      if (!id) return state.projects[0] || null;
+      return state.projects.find((p) => p.id === id || String(p.id) === String(id)) || state.projects[0] || null;
+    },
+    async addProject(project) {
+      try {
+        if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+          const res = await FDApi.projects.create(project);
+          if (res && res.id) {
+            state.projects.unshift(res);
+            save(state);
+            return res;
+          }
+        }
+      } catch (e) {
+        console.warn("API addProject fallback:", e);
+      }
       state.projects.push(project);
       save(state);
       return project;
     },
-    updateProject(id, updates) {
+    async updateProject(id, updates) {
       const idx = state.projects.findIndex((p) => p.id === id || String(p.id) === String(id));
       if (idx !== -1) {
         state.projects[idx] = { ...state.projects[idx], ...updates };
         save(state);
-        return true;
       }
-      return false;
+      if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+        try {
+          await FDApi.projects.update(id, updates);
+        } catch (e) {
+          console.warn("API updateProject error:", e);
+        }
+      }
+      return idx !== -1;
+    },
+    async deleteProject(id) {
+      state.projects = state.projects.filter((p) => p.id !== id && String(p.id) !== String(id));
+      save(state);
+      if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+        try {
+          await FDApi.projects.delete(id);
+        } catch (e) {
+          console.warn("API deleteProject error:", e);
+        }
+      }
+      return true;
     },
 
     // Proposal approvals
-    approveProposal(id, feedback) {
-      const updated = this.updateProject(id, {
-        status: "approved",
+    async approveProposal(id, feedback) {
+      const updated = await this.updateProject(id, {
+        status: "in_progress",
         proposalStatus: "approved",
         approvedAt: new Date().toISOString(),
         teacherFeedback: feedback || "Approved.",
       });
-      if (updated && typeof FDApi !== "undefined") {
-        FDApi.projects.approve(id, feedback).catch((err) => console.warn("API approve sync:", err));
+      if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+        await FDApi.projects.approve(id, feedback).catch((err) => console.warn("API approve sync:", err));
       }
       return updated;
     },
-    rejectProposal(id, feedback, reason) {
-      const updated = this.updateProject(id, {
+    async rejectProposal(id, feedback, reason) {
+      const updated = await this.updateProject(id, {
         status: "rejected",
         proposalStatus: "rejected",
-        rejectedAt: new Date().toISOString(),
         teacherFeedback: feedback,
         rejectionReason: reason,
       });
-      if (updated && typeof FDApi !== "undefined") {
-        FDApi.projects.reject(id, feedback, reason).catch((err) => console.warn("API reject sync:", err));
+      if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+        await FDApi.projects.reject(id, feedback, reason).catch((err) => console.warn("API reject sync:", err));
       }
       return updated;
     },
-    requestRevision(id, feedback) {
-      const updated = this.updateProject(id, {
+    async requestRevision(id, feedback) {
+      const updated = await this.updateProject(id, {
         status: "revision",
         proposalStatus: "revision",
         revisionRequestedAt: new Date().toISOString(),
         teacherFeedback: feedback,
       });
-      if (updated && typeof FDApi !== "undefined") {
-        FDApi.projects.requestRevision(id, feedback).catch((err) => console.warn("API revision sync:", err));
+      if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+        await FDApi.projects.requestRevision(id, feedback).catch((err) => console.warn("API revision sync:", err));
       }
       return updated;
     },
@@ -194,8 +226,25 @@ const FDState = (() => {
     },
     getTasks: (filterFn) => (filterFn ? state.tasks.filter(filterFn) : state.tasks),
     getTask: (id) => state.tasks.find((t) => t.id === id || String(t.id) === String(id)),
-    addTask(task) {
-      const newTask = {
+    async addTask(task) {
+      let created = null;
+      if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+        try {
+          created = await FDApi.tasks.create({
+            title: task.title,
+            description: task.description,
+            project_id: task.projectId || task.project_id || (state.projects[0] ? state.projects[0].id : null),
+            column: task.column || "todo",
+            status: task.status || "todo",
+            priority: task.priority || "medium",
+            assignee_id: task.assigneeId || task.assignee_id || null,
+            dueDate: task.dueDate || task.due_date || null,
+          });
+        } catch (e) {
+          console.warn("API addTask error:", e);
+        }
+      }
+      const newTask = created || {
         id: task.id || "tk" + Date.now(),
         ...task,
         createdAt: new Date().toISOString(),
@@ -204,16 +253,22 @@ const FDState = (() => {
       save(state);
       return newTask;
     },
-    updateTask(id, updates) {
+    async updateTask(id, updates) {
       const idx = state.tasks.findIndex((t) => t.id === id || String(t.id) === String(id));
       if (idx !== -1) {
         state.tasks[idx] = { ...state.tasks[idx], ...updates };
         save(state);
-        return true;
       }
-      return false;
+      if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+        try {
+          await FDApi.tasks.update(id, updates);
+        } catch (e) {
+          console.warn("API updateTask error:", e);
+        }
+      }
+      return idx !== -1;
     },
-    moveTask(id, col) {
+    async moveTask(id, col) {
       const statusMap = {
         backlog: "backlog",
         todo: "todo",
@@ -222,8 +277,12 @@ const FDState = (() => {
         done: "done",
       };
       const status = statusMap[col] || col;
-      if (typeof FDApi !== "undefined") {
-        FDApi.tasks.updateStatus(id, status).catch((err) => console.warn("API task move sync:", err));
+      if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+        try {
+          await FDApi.tasks.updateStatus(id, status);
+        } catch (err) {
+          console.warn("API task move sync:", err);
+        }
       }
       return this.updateTask(id, {
         column: col,
@@ -231,11 +290,15 @@ const FDState = (() => {
         completedAt: status === "done" ? new Date().toISOString() : null,
       });
     },
-    deleteTask(id) {
+    async deleteTask(id) {
       state.tasks = state.tasks.filter((t) => t.id !== id && String(t.id) !== String(id));
       save(state);
-      if (typeof FDApi !== "undefined") {
-        FDApi.tasks.delete(id).catch((err) => console.warn("API task delete sync:", err));
+      if (typeof FDApi !== "undefined" && FDApi.isAuthenticated()) {
+        try {
+          await FDApi.tasks.delete(id);
+        } catch (err) {
+          console.warn("API task delete sync:", err);
+        }
       }
     },
 

@@ -10,7 +10,7 @@ function renderMyProposals() {
   const e = document.getElementById("my-proposals-list");
   if (!e) return;
   const t = FDState.getProjects(
-    (e) => "u2" === e.leaderId || "t1" === e.teamId || "p5" === e.id,
+    (e) => "u2" === e.leaderId || ((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1) === e.teamId || "p5" === e.id,
   );
   ((document.getElementById("my-proposals-count").textContent = t.length),
     (e.innerHTML = t
@@ -133,8 +133,8 @@ function handleProposalSubmit(e) {
       status: "pending",
       proposalStatus: "pending",
       leaderId: "u2",
-      teamId: "t1",
-      teacherId: "u1",
+      teamId: ((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1),
+      teacherId: null,
       technologies: l,
       objectives: d,
       startDate: null,
@@ -262,8 +262,8 @@ function adoptProject(e) {
         status: "pending",
         proposalStatus: "pending",
         leaderId: "u2",
-        teamId: "t1",
-        teacherId: "u1",
+        teamId: ((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1),
+        teacherId: null,
         technologies: ["Vue.js", "TypeScript", "Node.js", "PostgreSQL"],
         objectives: [
           "Implement core features per specification",

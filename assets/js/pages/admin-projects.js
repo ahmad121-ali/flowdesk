@@ -167,7 +167,7 @@ function handleCreateProjectSubmit(e) {
       "Title and description are required.",
     );
   const d = FDState.getUser(a),
-    i = d?.teamId || "t1",
+    i = d?.teamId || ((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1),
     c = s
       ? s
           .split(",")
@@ -183,7 +183,7 @@ function handleCreateProjectSubmit(e) {
       proposalStatus: "approved",
       leaderId: a,
       teamId: i,
-      teacherId: "u1",
+      teacherId: FDState.getCurrentUser().id,
       technologies: c,
       objectives: [
         "Implement core system components",
@@ -203,7 +203,7 @@ function handleCreateProjectSubmit(e) {
     };
   (FDState.addProject(l),
     FDState.addActivityLog(
-      "u1",
+      FDState.getCurrentUser().id,
       "created_project",
       "project",
       l.id,

@@ -1,7 +1,7 @@
 function getAlphaTeam() {
   return (
-    FDState.getTeam("t1") || {
-      id: "t1",
+    FDState.getTeams()[0] || {
+      id: ((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1),
       name: "Alpha Squad",
       leaderId: "u2",
       memberIds: ["u2", "u5", "u6", "u7"],
@@ -36,7 +36,7 @@ function renderTeamMembers() {
 function renderPendingInvitations() {
   const e = document.getElementById("invitations-table-body");
   if (!e) return;
-  const t = FDState.getInvitations((e) => "t1" === e.teamId);
+  const t = FDState.getInvitations((e) => ((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1) === e.teamId);
   0 !== t.length
     ? (e.innerHTML = t
         .map((e) => {
@@ -113,7 +113,7 @@ function handleSendInvite(e) {
         "Alpha Squad is currently at maximum capacity (5 members).",
       )
     : (FDState.addInvitation({
-        teamId: "t1",
+        teamId: ((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1),
         invitedEmail: n,
         code: i.inviteCode || "ALPHA-7X9K",
         sentBy: "u2",
@@ -164,7 +164,7 @@ function confirmRemoveMember(e, t) {
     `Are you sure you want to remove ${t} from Alpha Squad? Any tasks assigned to ${t} will need to be reassigned.`,
     () => {
       const n = (getAlphaTeam().memberIds || []).filter((t) => t !== e);
-      (FDState.updateTeam("t1", { memberIds: n }),
+      (FDState.updateTeam(((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1), { memberIds: n }),
         FDState.addActivityLog(
           "u2",
           "removed_member",
