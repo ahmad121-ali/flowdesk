@@ -1,262 +1,449 @@
+let currentTab = "pending";
+let targetProjectId = null;
 
-let currentTab = "pending",
-  targetProjectId = null;
 function renderStats() {
-  const e = FDState.getProjects(),
-    t = e.filter((e) => "pending" === e.proposalStatus).length,
-    n = e.filter((e) => "approved" === e.proposalStatus).length,
-    a = e.filter((e) => "rejected" === e.proposalStatus).length,
-    o = e.filter((e) => "revision" === e.proposalStatus).length;
-  ((document.getElementById("stat-pending").textContent = t),
-    (document.getElementById("stat-approved").textContent = n),
-    (document.getElementById("stat-rejected").textContent = a),
-    (document.getElementById("stat-revision").textContent = o),
-    (document.getElementById("tab-count-pending").textContent = t),
-    (document.getElementById("tab-count-approved").textContent = n),
-    (document.getElementById("tab-count-rejected").textContent = a),
-    (document.getElementById("tab-count-revision").textContent = o),
-    (document.getElementById("tab-count-all").textContent = e.length));
+  const projects = FDState.getProjects();
+  const pending = projects.filter((p) => p.proposalStatus === "pending").length;
+  const approved = projects.filter((p) => p.proposalStatus === "approved").length;
+  const rejected = projects.filter((p) => p.proposalStatus === "rejected").length;
+  const revision = projects.filter((p) => p.proposalStatus === "revision").length;
+
+  document.getElementById("stat-pending").textContent = pending;
+  document.getElementById("stat-approved").textContent = approved;
+  document.getElementById("stat-rejected").textContent = rejected;
+  document.getElementById("stat-revision").textContent = revision;
+  document.getElementById("tab-count-pending").textContent = pending;
+  document.getElementById("tab-count-approved").textContent = approved;
+  document.getElementById("tab-count-rejected").textContent = rejected;
+  document.getElementById("tab-count-revision").textContent = revision;
+  document.getElementById("tab-count-all").textContent = projects.length;
 }
-function switchTab(e) {
-  ((currentTab = e),
-    document.querySelectorAll(".fd-tab").forEach((t) => {
-      t.classList.toggle("active", t.dataset.tab === e);
-    }));
-  const t = document.getElementById("filter-status");
-  (t && (t.value = e), renderProposalsTable());
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".fd-tab").forEach((el) => {
+    el.classList.toggle("active", el.dataset.tab === tab);
+  });
+  const statusFilter = document.getElementById("filter-status");
+  if (statusFilter) statusFilter.value = tab;
+  renderProposalsTable();
 }
+
 function handleFiltersChange() {
-  const e = document.getElementById("filter-status").value;
-  (e !== currentTab && "all" !== e
-    ? ((currentTab = e),
-      document.querySelectorAll(".fd-tab").forEach((e) => {
-        e.classList.toggle("active", e.dataset.tab === currentTab);
-      }))
-    : "all" === e &&
-      ((currentTab = "all"),
-      document.querySelectorAll(".fd-tab").forEach((e) => {
-        e.classList.toggle("active", "all" === e.dataset.tab);
-      })),
-    renderProposalsTable());
+  const statusVal = document.getElementById("filter-status").value;
+  if (statusVal !== currentTab) {
+    currentTab = statusVal;
+    document.querySelectorAll(".fd-tab").forEach((el) => {
+      el.classList.toggle("active", el.dataset.tab === currentTab);
+    });
+  }
+  renderProposalsTable();
 }
+
 function resetFilters() {
-  ((document.getElementById("filter-search").value = ""),
-    (document.getElementById("filter-status").value = "pending"),
-    (document.getElementById("filter-category").value = "all"),
-    switchTab("pending"));
+  document.getElementById("filter-search").value = "";
+  document.getElementById("filter-status").value = "pending";
+  document.getElementById("filter-category").value = "all";
+  switchTab("pending");
 }
+
 function renderProposalsTable() {
-  const e = document.getElementById("proposals-table-body");
-  if (!e) return;
-  const t = (document.getElementById("filter-search")?.value || "")
-      .toLowerCase()
-      .trim(),
-    n = document.getElementById("filter-category")?.value || "all";
-  let a = FDState.getProjects();
-  ("all" !== currentTab &&
-    (a = a.filter((e) => e.proposalStatus === currentTab)),
-    "all" !== n && (a = a.filter((e) => e.category === n)),
-    t &&
-      (a = a.filter((e) => {
-        const n = FDState.userName(e.leaderId).toLowerCase(),
-          a = (FDState.getTeam(e.teamId)?.name || "").toLowerCase();
-        return (
-          e.title.toLowerCase().includes(t) ||
-          n.includes(t) ||
-          a.includes(t) ||
-          e.category.toLowerCase().includes(t)
-        );
-      })),
-    (document.getElementById("table-view-title").textContent =
-      {
-        pending: "Pending Proposals for Teacher Decision",
-        approved: "Approved Proposals",
-        rejected: "Declined Proposals",
-        revision: "Proposals Awaiting Student Revisions",
-        all: "All University Proposals",
-      }[currentTab] || "Proposals"),
-    0 !== a.length
-      ? (e.innerHTML = a
-          .map((e, t) => {
-            const n = FDState.getUser(e.leaderId),
-              a = FDState.getTeam(e.teamId),
-              o = e.submittedAt || e.startDate || "2024-10-15",
-              r = Math.max(1, Math.round((new Date() - new Date(o)) / 864e5)),
-              s =
-                "pending" === e.proposalStatus ? `${r}d in queue` : "Completed";
-            let d = "";
-            return (
-              (d =
-                "pending" === e.proposalStatus
-                  ? `\n            <div class="d-flex align-items-center justify-content-end gap-1">\n              <button class="btn-fd-success btn-sm py-1 px-2" onclick="event.stopPropagation(); openApproveModal('${e.id}')" title="Approve">\n                <i class="bi bi-check-lg"></i> Approve\n              </button>\n              <button class="btn-fd-danger btn-sm py-1 px-2" onclick="event.stopPropagation(); openRejectModal('${e.id}')" title="Reject">\n                <i class="bi bi-x-lg"></i> Reject\n              </button>\n              <button class="btn-fd-warning btn-sm py-1 px-2" onclick="event.stopPropagation(); openRevisionModal('${e.id}')" title="Request Revision">\n                <i class="bi bi-arrow-repeat"></i> Revise\n              </button>\n            </div>\n          `
-                  : `\n            <div class="d-flex align-items-center justify-content-end gap-1">\n              <button class="btn-fd-secondary btn-sm py-1 px-3" onclick="event.stopPropagation(); openProposalDrawer('${e.id}')">\n                <i class="bi bi-eye"></i> Details\n              </button>\n            </div>\n          `),
-              `\n          <tr style="cursor:pointer" onclick="openProposalDrawer('${e.id}')">\n            <td>\n              <span class="fd-badge fd-badge-muted" style="font-family:var(--fd-font-mono)">\n                #${e.queuePosition || t + 1}\n              </span>\n            </td>\n            <td>\n              <div style="font-weight:700;color:var(--fd-text-primary);font-size:0.9rem">${e.title}</div>\n              <div class="text-muted" style="font-size:0.75rem">${truncate(e.description, 55)}</div>\n            </td>\n            <td>\n              <div class="d-flex align-items-center gap-2">\n                ${avatarHtml(e.leaderId, "xs")}\n                <span style="font-size:0.85rem">${n?.name || "Unassigned"}</span>\n              </div>\n            </td>\n            <td>\n              <span class="fd-badge fd-badge-primary">${a?.name || "No Team"}</span>\n            </td>\n            <td>\n              <span class="fd-badge fd-badge-info">${e.category}</span>\n            </td>\n            <td style="font-size:0.8rem">${formatDate(o)}</td>\n            <td style="font-size:0.8rem">\n              <span class="${"pending" === e.proposalStatus ? "text-warning-fd fw-bold" : "text-muted"}">\n                <i class="bi bi-hourglass-split"></i> ${s}\n              </span>\n            </td>\n            <td>${statusBadge(e.proposalStatus)}</td>\n            <td class="text-end" onclick="event.stopPropagation()">\n              ${d}\n            </td>\n          </tr>\n        `
-            );
-          })
-          .join(""))
-      : (e.innerHTML =
-          '\n          <tr>\n            <td colspan="9">\n              <div class="fd-empty py-4">\n                <i class="bi bi-folder-x" style="font-size:2rem;color:var(--fd-text-tertiary)"></i>\n                <div class="fd-empty-title">No Proposals Found</div>\n                <div class="fd-empty-desc">No proposals match your current filter criteria.</div>\n              </div>\n            </td>\n          </tr>\n        '));
-}
-function renderHistoryTable() {
-  const e = document.getElementById("history-table-body");
-  if (!e) return;
-  const t = FDState.getProjects((e) => "pending" !== e.proposalStatus);
-  ((document.getElementById("history-count-badge").textContent =
-    `${t.length} Records`),
-    0 !== t.length
-      ? (e.innerHTML = t
-          .map((e) => {
-            const t = FDState.getUser(e.leaderId),
-              n = FDState.getTeam(e.teamId),
-              a =
-                e.approvedAt ||
-                e.rejectedAt ||
-                e.revisionRequestedAt ||
-                "2024-10-18",
-              o =
-                e.teacherFeedback ||
-                e.rejectionReason ||
-                "No feedback recorded.";
-            return `\n          <tr>\n            <td style="font-size:0.8rem">${formatDate(a)}</td>\n            <td>\n              <div style="font-weight:600;color:var(--fd-text-primary)">${e.title}</div>\n              <div class="text-muted" style="font-size:0.75rem">${e.category}</div>\n            </td>\n            <td>\n              <div class="d-flex align-items-center gap-2">\n                ${avatarHtml(e.leaderId, "xs")}\n                <span style="font-size:0.85rem">${t?.name || "Leader"} (${n?.name || "Team"})</span>\n              </div>\n            </td>\n            <td>${statusBadge(e.proposalStatus)}</td>\n            <td>\n              <div class="text-muted" style="font-size:0.8rem;max-width:300px;line-height:1.4">\n                "${truncate(o, 80)}"\n              </div>\n            </td>\n            <td class="text-end">\n              <button class="btn-fd-icon" onclick="openProposalDrawer('${e.id}')" title="Inspect Full Record">\n                <i class="bi bi-arrow-right"></i>\n              </button>\n            </td>\n          </tr>\n        `;
-          })
-          .join(""))
-      : (e.innerHTML =
-          '\n          <tr><td colspan="6" class="text-center text-muted py-3">No processed proposals yet.</td></tr>\n        '));
-}
-function openProposalDrawer(e) {
-  const t = FDState.getProject(e);
-  if (!t) return;
-  targetProjectId = e;
-  const n = FDState.getUser(t.leaderId),
-    a = FDState.getTeam(t.teamId),
-    o = a ? a.memberIds.map((e) => avatarHtml(e, "sm")).join("") : "",
-    r = (t.technologies || [])
-      .map(
-        (e) =>
-          `<span class="fd-badge fd-badge-muted" style="font-size:0.75rem">${e}</span>`,
-      )
-      .join(" "),
-    s = (t.objectives || [])
-      .map(
-        (e) =>
-          `<li class="mb-1"><i class="bi bi-check2 text-primary me-1"></i>${e}</li>`,
-      )
-      .join("");
-  let d = "";
-  ((t.teacherFeedback || t.rejectionReason) &&
-    (d = `\n          <div class="p-3 mb-3 rounded border ${"approved" === t.proposalStatus ? "border-success" : "rejected" === t.proposalStatus ? "border-danger" : "border-warning"}" style="background:var(--fd-bg-primary)">\n            <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--fd-text-secondary);margin-bottom:0.25rem">\n              Recorded Teacher Feedback\n            </div>\n            ${t.rejectionReason ? `<div class="text-danger fw-bold mb-1" style="font-size:0.85rem">Reason: ${t.rejectionReason}</div>` : ""}\n            <div style="font-size:0.85rem;color:var(--fd-text-primary)">"${t.teacherFeedback || ""}"</div>\n          </div>\n        `),
-    (document.getElementById("drawer-body-content").innerHTML =
-      `\n        <div class="d-flex align-items-center justify-content-between mb-3">\n          <span class="fd-badge fd-badge-info">${t.category}</span>\n          ${statusBadge(t.proposalStatus)}\n        </div>\n\n        <h3 style="font-weight:800;color:var(--fd-text-primary);font-size:1.25rem;margin-bottom:0.5rem">\n          ${t.title}\n        </h3>\n\n        <p style="font-size:0.875rem;color:var(--fd-text-secondary);line-height:1.6;margin-bottom:1.5rem">\n          ${t.description}\n        </p>\n\n        ${d}\n\n        <div class="fd-card p-3 mb-3">\n          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--fd-text-tertiary);margin-bottom:0.5rem">\n            Team & Leadership\n          </div>\n          <div class="d-flex align-items-center justify-content-between mb-2">\n            <div class="d-flex align-items-center gap-2">\n              ${avatarHtml(t.leaderId, "md")}\n              <div>\n                <div style="font-weight:600;font-size:0.875rem;color:var(--fd-text-primary)">${n?.name || "Unassigned"}</div>\n                <div class="text-muted" style="font-size:0.75rem">Project Leader · ${n?.email || ""}</div>\n              </div>\n            </div>\n            <span class="fd-badge fd-badge-primary">${a?.name || "Team"}</span>\n          </div>\n          <div class="d-flex align-items-center gap-2 pt-2 border-top">\n            <span style="font-size:0.75rem;color:var(--fd-text-tertiary)">Assigned Members:</span>\n            <div class="fd-avatar-group">${o}</div>\n          </div>\n        </div>\n\n        <div class="fd-card p-3 mb-3">\n          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--fd-text-tertiary);margin-bottom:0.5rem">\n            Target Objectives\n          </div>\n          <ul class="list-unstyled mb-0" style="font-size:0.85rem">\n            ${s || '<li class="text-muted">No explicit objectives specified.</li>'}\n          </ul>\n        </div>\n\n        <div class="fd-card p-3 mb-3">\n          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--fd-text-tertiary);margin-bottom:0.5rem">\n            Technologies & Frameworks\n          </div>\n          <div class="d-flex flex-wrap gap-1">\n            ${r || '<span class="text-muted">None listed</span>'}\n          </div>\n        </div>\n\n        <div class="d-flex justify-content-between text-muted pt-2" style="font-size:0.75rem">\n          <span>Submission Date: ${formatDate(t.submittedAt || t.startDate || "2024-10-15")}</span>\n          <span>Target Deadline: ${formatDate(t.dueDate || "2025-02-28")}</span>\n        </div>\n      `));
-  const i = document.getElementById("drawer-footer-actions");
-  "pending" === t.proposalStatus
-    ? (i.innerHTML = `\n          <button type="button" class="btn-fd-secondary" onclick="closeProposalDrawer()">Close</button>\n          <div class="d-flex gap-2">\n            <button type="button" class="btn-fd-warning" onclick="openRevisionModal('${t.id}')">\n              <i class="bi bi-arrow-repeat"></i> Request Revision\n            </button>\n            <button type="button" class="btn-fd-danger" onclick="openRejectModal('${t.id}')">\n              <i class="bi bi-x-lg"></i> Reject\n            </button>\n            <button type="button" class="btn-fd-success" onclick="openApproveModal('${t.id}')">\n              <i class="bi bi-check-lg"></i> Approve\n            </button>\n          </div>\n        `)
-    : (i.innerHTML = `\n          <button type="button" class="btn-fd-secondary" onclick="closeProposalDrawer()">Close</button>\n          <span class="text-muted" style="font-size:0.8rem">Decision marked: ${t.proposalStatus.toUpperCase()}</span>\n        `);
-  const l = document.getElementById("drawer-proposal-details");
-  (l.classList.add("open"),
-    l.querySelector(".fd-drawer").classList.add("open"));
-}
-function closeProposalDrawer() {
-  const e = document.getElementById("drawer-proposal-details");
-  (e.classList.remove("open"),
-    e.querySelector(".fd-drawer").classList.remove("open"));
-}
-function openApproveModal(e) {
-  targetProjectId = e;
-  const t = FDState.getProject(e);
-  ((document.getElementById("approve-proj-name").textContent = t ? t.title : e),
-    FDModal.open("modal-approve"));
-}
-function openRejectModal(e) {
-  targetProjectId = e;
-  const t = FDState.getProject(e);
-  ((document.getElementById("reject-proj-name").textContent = t ? t.title : e),
-    FDModal.open("modal-reject"));
-}
-function openRevisionModal(e) {
-  targetProjectId = e;
-  const t = FDState.getProject(e);
-  ((document.getElementById("revision-proj-name").textContent = t
-    ? t.title
-    : e),
-    FDModal.open("modal-revision"));
-}
-function submitApprove(e) {
-  if ((e.preventDefault(), !targetProjectId)) return;
-  const t = document.getElementById("approve-feedback").value.trim();
-  FDState.approveProposal(targetProjectId, t)
-    ? (FDToast.success(
-        "Proposal Approved",
-        "Project state updated and approval notification dispatched.",
-      ),
-      FDModal.close("modal-approve"),
-      closeProposalDrawer(),
-      renderStats(),
-      renderProposalsTable(),
-      renderHistoryTable())
-    : FDToast.error("Operation Failed", "Could not approve project.");
-}
-function submitReject(e) {
-  if ((e.preventDefault(), !targetProjectId)) return;
-  const t = document.getElementById("reject-reason").value,
-    n = document.getElementById("reject-feedback").value.trim();
-  t && n
-    ? FDState.rejectProposal(targetProjectId, n, t)
-      ? (FDToast.warning(
-          "Proposal Rejected",
-          "Decision and rejection feedback saved.",
-        ),
-        FDModal.close("modal-reject"),
-        closeProposalDrawer(),
-        renderStats(),
-        renderProposalsTable(),
-        renderHistoryTable())
-      : FDToast.error("Operation Failed", "Could not reject project.")
-    : FDToast.error(
-        "Validation Error",
-        "Rejection reason and feedback are required.",
+  const tbody = document.getElementById("proposals-table-body");
+  if (!tbody) return;
+
+  const query = (document.getElementById("filter-search")?.value || "").toLowerCase().trim();
+  const category = document.getElementById("filter-category")?.value || "all";
+  let list = FDState.getProjects();
+
+  if (currentTab !== "all") {
+    list = list.filter((p) => p.proposalStatus === currentTab);
+  }
+  if (category !== "all") {
+    list = list.filter((p) => p.category === category);
+  }
+  if (query) {
+    list = list.filter((p) => {
+      const leaderName = (p.leader?.name || FDState.userName(p.leaderId)).toLowerCase();
+      const teamName = (p.team?.name || FDState.getTeam(p.teamId)?.name || "").toLowerCase();
+      return (
+        (p.title || "").toLowerCase().includes(query) ||
+        leaderName.includes(query) ||
+        teamName.includes(query) ||
+        (p.category || "").toLowerCase().includes(query)
       );
+    });
+  }
+
+  document.getElementById("table-view-title").textContent =
+    {
+      pending: "Pending Proposals for Teacher Decision",
+      approved: "Approved Proposals",
+      rejected: "Declined Proposals",
+      revision: "Proposals Awaiting Student Revisions",
+      all: "All Project Proposals",
+    }[currentTab] || "Proposals";
+
+  if (!list.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="9">
+          <div class="fd-empty py-4">
+            <i class="bi bi-folder-x" style="font-size:2rem;color:var(--fd-text-tertiary)"></i>
+            <div class="fd-empty-title">No Proposals Found</div>
+            <div class="fd-empty-desc">No proposals match your current filter criteria.</div>
+          </div>
+        </td>
+      </tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list
+    .map((proj, idx) => {
+      const leader = proj.leader || FDState.getUser(proj.leaderId);
+      const team = proj.team || FDState.getTeam(proj.teamId);
+      const submittedDate = proj.submittedAt || proj.createdAt || proj.startDate;
+      const daysInQueue = submittedDate
+        ? Math.max(1, Math.round((new Date() - new Date(submittedDate)) / 86400000))
+        : 0;
+      const waitLabel =
+        proj.proposalStatus === "pending"
+          ? daysInQueue > 0
+            ? `${daysInQueue}d in queue`
+            : "Today"
+          : "Completed";
+
+      const actionsHtml =
+        proj.proposalStatus === "pending"
+          ? `
+            <div class="d-flex align-items-center justify-content-end gap-1">
+              <button class="btn-fd-success btn-sm py-1 px-2" onclick="event.stopPropagation(); openApproveModal('${proj.id}')" title="Approve">
+                <i class="bi bi-check-lg"></i> Approve
+              </button>
+              <button class="btn-fd-danger btn-sm py-1 px-2" onclick="event.stopPropagation(); openRejectModal('${proj.id}')" title="Reject">
+                <i class="bi bi-x-lg"></i> Reject
+              </button>
+              <button class="btn-fd-warning btn-sm py-1 px-2" onclick="event.stopPropagation(); openRevisionModal('${proj.id}')" title="Request Revision">
+                <i class="bi bi-arrow-repeat"></i> Revise
+              </button>
+            </div>`
+          : `
+            <div class="d-flex align-items-center justify-content-end gap-1">
+              <button class="btn-fd-secondary btn-sm py-1 px-3" onclick="event.stopPropagation(); openProposalDrawer('${proj.id}')">
+                <i class="bi bi-eye"></i> Details
+              </button>
+            </div>`;
+
+      return `
+        <tr style="cursor:pointer" onclick="openProposalDrawer('${proj.id}')">
+          <td>
+            <span class="fd-badge fd-badge-muted" style="font-family:var(--fd-font-mono)">
+              #${proj.queuePosition || idx + 1}
+            </span>
+          </td>
+          <td>
+            <div style="font-weight:700;color:var(--fd-text-primary);font-size:0.9rem">${proj.title}</div>
+            <div class="text-muted" style="font-size:0.75rem">${truncate(proj.description, 55)}</div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              ${avatarHtml(proj.leaderId, "xs")}
+              <span style="font-size:0.85rem">${leader?.name || "Unassigned"}</span>
+            </div>
+          </td>
+          <td>
+            <span class="fd-badge fd-badge-primary">${team?.name || "No Team"}</span>
+          </td>
+          <td>
+            <span class="fd-badge fd-badge-info">${proj.category || "General"}</span>
+          </td>
+          <td style="font-size:0.8rem">${formatDate(submittedDate)}</td>
+          <td style="font-size:0.8rem">
+            <span class="${proj.proposalStatus === "pending" ? "text-warning-fd fw-bold" : "text-muted"}">
+              <i class="bi bi-hourglass-split"></i> ${waitLabel}
+            </span>
+          </td>
+          <td>${statusBadge(proj.proposalStatus)}</td>
+          <td class="text-end" onclick="event.stopPropagation()">
+            ${actionsHtml}
+          </td>
+        </tr>`;
+    })
+    .join("");
 }
-function submitRevision(e) {
-  if ((e.preventDefault(), !targetProjectId)) return;
-  const t = document.getElementById("revision-feedback").value.trim();
-  t
-    ? FDState.requestRevision(targetProjectId, t)
-      ? (FDToast.info(
-          "Revision Requested",
-          "Instructions dispatched to team leader.",
-        ),
-        FDModal.close("modal-revision"),
-        closeProposalDrawer(),
-        renderStats(),
-        renderProposalsTable(),
-        renderHistoryTable())
-      : FDToast.error("Operation Failed", "Could not request revision.")
-    : FDToast.error("Validation Error", "Revision instructions are required.");
+
+function renderHistoryTable() {
+  const tbody = document.getElementById("history-table-body");
+  if (!tbody) return;
+  const processed = FDState.getProjects((p) => p.proposalStatus !== "pending");
+  document.getElementById("history-count-badge").textContent = `${processed.length} Records`;
+
+  if (!processed.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No processed proposals yet.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = processed
+    .map((proj) => {
+      const leader = proj.leader || FDState.getUser(proj.leaderId);
+      const team = proj.team || FDState.getTeam(proj.teamId);
+      const decisionDate = proj.approvedAt || proj.rejectedAt || proj.revisionRequestedAt || proj.createdAt;
+      const feedback = proj.teacherFeedback || proj.rejectionReason || "No feedback recorded.";
+      return `
+        <tr>
+          <td style="font-size:0.8rem">${formatDate(decisionDate)}</td>
+          <td>
+            <div style="font-weight:600;color:var(--fd-text-primary)">${proj.title}</div>
+            <div class="text-muted" style="font-size:0.75rem">${proj.category || "General"}</div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              ${avatarHtml(proj.leaderId, "xs")}
+              <span style="font-size:0.85rem">${leader?.name || "Leader"} (${team?.name || "Team"})</span>
+            </div>
+          </td>
+          <td>${statusBadge(proj.proposalStatus)}</td>
+          <td>
+            <div class="text-muted" style="font-size:0.8rem;max-width:300px;line-height:1.4">
+              "${truncate(feedback, 80)}"
+            </div>
+          </td>
+          <td class="text-end">
+            <button class="btn-fd-icon" onclick="openProposalDrawer('${proj.id}')" title="Inspect Full Record">
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </td>
+        </tr>`;
+    })
+    .join("");
 }
+
+function openProposalDrawer(projectId) {
+  const proj = FDState.getProject(projectId);
+  if (!proj) return;
+  targetProjectId = proj.id;
+
+  const leader = proj.leader || FDState.getUser(proj.leaderId);
+  const team = FDState.getTeam(proj.teamId) || proj.team;
+  const memberIds = team ? team.memberIds || (team.members ? team.members.map((m) => m.id) : []) : [];
+  const membersHtml = memberIds
+    .map((m) => avatarHtml(typeof m === "object" && m !== null ? m.id : m, "sm"))
+    .join("");
+  const techHtml = (proj.technologies || [])
+    .map((t) => `<span class="fd-badge fd-badge-muted" style="font-size:0.75rem">${t}</span>`)
+    .join(" ");
+  const objHtml = (proj.objectives || [])
+    .map((o) => `<li class="mb-1"><i class="bi bi-check2 text-primary me-1"></i>${o}</li>`)
+    .join("");
+
+  let feedbackHtml = "";
+  if (proj.teacherFeedback || proj.rejectionReason) {
+    const borderClass =
+      proj.proposalStatus === "approved"
+        ? "border-success"
+        : proj.proposalStatus === "rejected"
+          ? "border-danger"
+          : "border-warning";
+    feedbackHtml = `
+      <div class="p-3 mb-3 rounded border ${borderClass}" style="background:var(--fd-bg-primary)">
+        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--fd-text-secondary);margin-bottom:0.25rem">
+          Recorded Teacher Feedback
+        </div>
+        ${proj.rejectionReason ? `<div class="text-danger fw-bold mb-1" style="font-size:0.85rem">Reason: ${proj.rejectionReason}</div>` : ""}
+        <div style="font-size:0.85rem;color:var(--fd-text-primary)">"${proj.teacherFeedback || ""}"</div>
+      </div>`;
+  }
+
+  document.getElementById("drawer-body-content").innerHTML = `
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <span class="fd-badge fd-badge-info">${proj.category || "General"}</span>
+      ${statusBadge(proj.proposalStatus)}
+    </div>
+    <h3 style="font-weight:800;color:var(--fd-text-primary);font-size:1.25rem;margin-bottom:0.5rem">${proj.title}</h3>
+    <p style="font-size:0.875rem;color:var(--fd-text-secondary);line-height:1.6;margin-bottom:1.5rem">${proj.description || "No description provided."}</p>
+    ${feedbackHtml}
+    <div class="fd-card p-3 mb-3">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--fd-text-tertiary);margin-bottom:0.5rem">
+        Team & Leadership
+      </div>
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="d-flex align-items-center gap-2">
+          ${avatarHtml(proj.leaderId, "md")}
+          <div>
+            <div style="font-weight:600;font-size:0.875rem;color:var(--fd-text-primary)">${leader?.name || "Unassigned"}</div>
+            <div class="text-muted" style="font-size:0.75rem">Project Leader · ${leader?.email || ""}</div>
+          </div>
+        </div>
+        <span class="fd-badge fd-badge-primary">${team?.name || "No Team"}</span>
+      </div>
+      <div class="d-flex align-items-center gap-2 pt-2 border-top">
+        <span style="font-size:0.75rem;color:var(--fd-text-tertiary)">Assigned Members:</span>
+        <div class="fd-avatar-group">${membersHtml || '<span class="text-muted" style="font-size:0.75rem">None</span>'}</div>
+      </div>
+    </div>
+    <div class="fd-card p-3 mb-3">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--fd-text-tertiary);margin-bottom:0.5rem">
+        Target Objectives
+      </div>
+      <ul class="list-unstyled mb-0" style="font-size:0.85rem">
+        ${objHtml || '<li class="text-muted">No explicit objectives specified.</li>'}
+      </ul>
+    </div>
+    <div class="fd-card p-3 mb-3">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--fd-text-tertiary);margin-bottom:0.5rem">
+        Technologies & Frameworks
+      </div>
+      <div class="d-flex flex-wrap gap-1">
+        ${techHtml || '<span class="text-muted">None listed</span>'}
+      </div>
+    </div>
+    <div class="d-flex justify-content-between text-muted pt-2" style="font-size:0.75rem">
+      <span>Submission Date: ${formatDate(proj.submittedAt || proj.createdAt || proj.startDate)}</span>
+      <span>Target Deadline: ${proj.dueDate ? formatDate(proj.dueDate) : "TBD"}</span>
+    </div>`;
+
+  const footer = document.getElementById("drawer-footer-actions");
+  footer.innerHTML =
+    proj.proposalStatus === "pending"
+      ? `
+        <button type="button" class="btn-fd-secondary" onclick="closeProposalDrawer()">Close</button>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn-fd-warning" onclick="openRevisionModal('${proj.id}')">
+            <i class="bi bi-arrow-repeat"></i> Request Revision
+          </button>
+          <button type="button" class="btn-fd-danger" onclick="openRejectModal('${proj.id}')">
+            <i class="bi bi-x-lg"></i> Reject
+          </button>
+          <button type="button" class="btn-fd-success" onclick="openApproveModal('${proj.id}')">
+            <i class="bi bi-check-lg"></i> Approve
+          </button>
+        </div>`
+      : `
+        <button type="button" class="btn-fd-secondary" onclick="closeProposalDrawer()">Close</button>
+        <span class="text-muted" style="font-size:0.8rem">Decision marked: ${proj.proposalStatus.toUpperCase()}</span>`;
+
+  const drawerOverlay = document.getElementById("drawer-proposal-details");
+  drawerOverlay.classList.add("open");
+  drawerOverlay.querySelector(".fd-drawer").classList.add("open");
+}
+
+function closeProposalDrawer() {
+  const drawerOverlay = document.getElementById("drawer-proposal-details");
+  if (!drawerOverlay) return;
+  drawerOverlay.classList.remove("open");
+  drawerOverlay.querySelector(".fd-drawer").classList.remove("open");
+}
+
+function openApproveModal(projectId) {
+  const proj = FDState.getProject(projectId);
+  targetProjectId = proj ? proj.id : projectId;
+  document.getElementById("approve-proj-name").textContent = proj ? proj.title : projectId;
+  document.getElementById("approve-feedback").value = "";
+  FDModal.open("modal-approve");
+}
+
+function openRejectModal(projectId) {
+  const proj = FDState.getProject(projectId);
+  targetProjectId = proj ? proj.id : projectId;
+  document.getElementById("reject-proj-name").textContent = proj ? proj.title : projectId;
+  document.getElementById("reject-reason").value = "";
+  document.getElementById("reject-feedback").value = "";
+  FDModal.open("modal-reject");
+}
+
+function openRevisionModal(projectId) {
+  const proj = FDState.getProject(projectId);
+  targetProjectId = proj ? proj.id : projectId;
+  document.getElementById("revision-proj-name").textContent = proj ? proj.title : projectId;
+  document.getElementById("revision-feedback").value = "";
+  FDModal.open("modal-revision");
+}
+
+async function submitApprove(event) {
+  event.preventDefault();
+  if (!targetProjectId) return;
+  const feedback = document.getElementById("approve-feedback").value.trim();
+  if (!feedback) {
+    FDToast.error("Validation Error", "Evaluation feedback is required.");
+    return;
+  }
+  try {
+    const ok = await FDState.approveProposal(targetProjectId, feedback);
+    if (!ok) throw new Error("Could not approve project.");
+    await FDState.syncFromBackend();
+    FDToast.success("Proposal Approved", "Project state updated and approval notification dispatched.");
+    FDModal.close("modal-approve");
+    closeProposalDrawer();
+    renderAllApprovals();
+  } catch (err) {
+    FDToast.error("Operation Failed", err.message || "Could not approve project.");
+  }
+}
+
+async function submitReject(event) {
+  event.preventDefault();
+  if (!targetProjectId) return;
+  const reason = document.getElementById("reject-reason").value;
+  const feedback = document.getElementById("reject-feedback").value.trim();
+  if (!reason || !feedback) {
+    FDToast.error("Validation Error", "Rejection reason and feedback are required.");
+    return;
+  }
+  try {
+    const ok = await FDState.rejectProposal(targetProjectId, feedback, reason);
+    if (!ok) throw new Error("Could not reject project.");
+    await FDState.syncFromBackend();
+    FDToast.warning("Proposal Rejected", "Decision and rejection feedback saved.");
+    FDModal.close("modal-reject");
+    closeProposalDrawer();
+    renderAllApprovals();
+  } catch (err) {
+    FDToast.error("Operation Failed", err.message || "Could not reject project.");
+  }
+}
+
+async function submitRevision(event) {
+  event.preventDefault();
+  if (!targetProjectId) return;
+  const feedback = document.getElementById("revision-feedback").value.trim();
+  if (!feedback) {
+    FDToast.error("Validation Error", "Revision instructions are required.");
+    return;
+  }
+  try {
+    const ok = await FDState.requestRevision(targetProjectId, feedback);
+    if (!ok) throw new Error("Could not request revision.");
+    await FDState.syncFromBackend();
+    FDToast.info("Revision Requested", "Instructions dispatched to team leader.");
+    FDModal.close("modal-revision");
+    closeProposalDrawer();
+    renderAllApprovals();
+  } catch (err) {
+    FDToast.error("Operation Failed", err.message || "Could not request revision.");
+  }
+}
+
 function exportApprovalsReport() {
-  const e = FDState.getProjects().map((e) => [
-    e.title,
-    e.category,
-    FDState.userName(e.leaderId),
-    FDState.getTeam(e.teamId)?.name || "N/A",
-    e.proposalStatus,
-    e.approvedAt || e.rejectedAt || e.revisionRequestedAt || "Pending",
-    e.teacherFeedback || e.rejectionReason || "N/A",
+  const rows = FDState.getProjects().map((p) => [
+    p.title,
+    p.category,
+    p.leader?.name || FDState.userName(p.leaderId),
+    p.team?.name || FDState.getTeam(p.teamId)?.name || "N/A",
+    p.proposalStatus,
+    p.approvedAt || p.rejectedAt || p.revisionRequestedAt || "Pending",
+    p.teacherFeedback || p.rejectionReason || "N/A",
   ]);
   exportToCSV(
-    [
-      "Project Title",
-      "Category",
-      "Leader",
-      "Team",
-      "Proposal Status",
-      "Decision Date",
-      "Teacher Feedback",
-    ],
-    e,
+    ["Project Title", "Category", "Leader", "Team", "Proposal Status", "Decision Date", "Teacher Feedback"],
+    rows,
     "flowdesk-approval-decisions.csv",
   );
 }
-document.addEventListener("DOMContentLoaded", () => {
-  (renderStats(), renderProposalsTable(), renderHistoryTable());
-});
+
+function renderAllApprovals() {
+  renderStats();
+  renderProposalsTable();
+  renderHistoryTable();
+}
+
+document.addEventListener("DOMContentLoaded", renderAllApprovals);
+document.addEventListener("fd:synced", renderAllApprovals);

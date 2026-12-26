@@ -129,19 +129,12 @@
                   ><i class="bi bi-graph-up"></i> My Progress</a
                 >
                 <div class="fd-dropdown-divider"></div>
-                <div class="fd-dropdown-item" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
-                <div class="fd-dropdown-divider"></div>
-                <a class="fd-dropdown-item danger" href="../login.html"
-                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
-                >
+                <div class="fd-dropdown-item text-danger" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
               </div>
             </div>
           </div>
         </header>
         <div class="fd-page">
-          
-            <span class="fd-badge fd-badge-muted no-dot">Live Demo</span>
-          </div>
           <div
             class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
           >
@@ -184,7 +177,7 @@
                 class="fd-stat-trend"
                 style="color: var(--fd-text-tertiary); font-size: 0.75rem"
               >
-                Alpha Squad project tasks
+                Team project tasks
               </div>
             </div>
             <div class="fd-stat-card violet">
@@ -253,7 +246,7 @@
           >
             <div class="p-3">
               <div class="row g-2 align-items-center">
-                <div class="col-md-3">
+                <div class="col-12 col-sm-6 col-lg-3">
                   <div
                     class="d-flex align-items-center px-2"
                     style="
@@ -277,20 +270,16 @@
                     />
                   </div>
                 </div>
-                <div class="col-6 col-md-2">
+                <div class="col-6 col-sm-3 col-lg-2">
                   <select
                     class="fd-select"
                     id="filter-assignee"
                     onchange="applyFilters()"
                   >
                     <option value="">All Assignees</option>
-                    <option value="u2"><span data-fd-user-name>Leader</span> (Leader)</option>
-                    <option value="u5"><span data-fd-user-name>Member</span></option>
-                    <option value="u6">Riley Patel</option>
-                    <option value="u7">Taylor Brooks</option>
                   </select>
                 </div>
-                <div class="col-6 col-md-2">
+                <div class="col-6 col-sm-3 col-lg-2">
                   <select
                     class="fd-select"
                     id="filter-priority"
@@ -303,7 +292,7 @@
                     <option value="low">Low</option>
                   </select>
                 </div>
-                <div class="col-6 col-md-2">
+                <div class="col-6 col-sm-4 col-lg-2">
                   <select
                     class="fd-select"
                     id="filter-status"
@@ -317,25 +306,21 @@
                     <option value="done">Done</option>
                   </select>
                 </div>
-                <div class="col-6 col-md-2">
+                <div class="col-6 col-sm-5 col-lg-2">
                   <select
                     class="fd-select"
                     id="filter-project"
                     onchange="applyFilters()"
                   >
                     <option value="all">All Projects</option>
-                    <option value="p1" selected="selected">
-                      FlowDesk Web App (p1)
-                    </option>
-                    <option value="p3">Campus Events (p3)</option>
                   </select>
                 </div>
-                <div class="col-12 col-md-1 text-md-end">
+                <div class="col-12 col-sm-3 col-lg-1 text-lg-end">
                   <button
                     class="btn-fd-ghost w-100"
                     onclick="resetFilters()"
                     title="Reset Filters"
-                    style="font-size: 0.8125rem"
+                    style="font-size: 0.8125rem; padding: 0.5rem 0.6rem; white-space: nowrap"
                   >
                     <i class="bi bi-arrow-counterclockwise"></i> Reset
                   </button>
@@ -384,32 +369,7 @@
                   id="bulk-assign-menu"
                   class="fd-dropdown-menu"
                   style="min-width: 180px"
-                >
-                  <a
-                    class="fd-dropdown-item"
-                    href="javascript:void(0)"
-                    onclick="bulkAssign('u2')"
-                    ><span data-fd-user-name>Leader</span></a
-                  >
-                  <a
-                    class="fd-dropdown-item"
-                    href="javascript:void(0)"
-                    onclick="bulkAssign('u5')"
-                    ><span data-fd-user-name>Member</span></a
-                  >
-                  <a
-                    class="fd-dropdown-item"
-                    href="javascript:void(0)"
-                    onclick="bulkAssign('u6')"
-                    >Riley Patel</a
-                  >
-                  <a
-                    class="fd-dropdown-item"
-                    href="javascript:void(0)"
-                    onclick="bulkAssign('u7')"
-                    >Taylor Brooks</a
-                  >
-                </div>
+                ></div>
               </div>
               <button
                 class="btn-fd-danger"
@@ -432,7 +392,7 @@
               <table class="fd-table" id="tasks-table">
                 <thead>
                   <tr>
-                    <th style="width: 40px">
+                    <th style="width: 32px">
                       <input
                         type="checkbox"
                         class="form-check-input"
@@ -440,13 +400,13 @@
                         onchange="toggleSelectAll(this)"
                       />
                     </th>
-                    <th style="width: 110px">Priority</th>
+                    <th style="width: 92px">Priority</th>
                     <th>Task Title</th>
                     <th>Assignee</th>
                     <th>Status</th>
                     <th>Due Date</th>
-                    <th>Labels</th>
-                    <th class="text-end" style="width: 120px">Actions</th>
+                    <th class="d-none d-xxl-table-cell">Labels</th>
+                    <th class="text-end" style="width: 104px">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="tasks-table-body"></tbody>
@@ -517,25 +477,13 @@
               </div>
               <div class="col-md-6">
                 <label class="fd-label">Project</label>
-                <select class="fd-select" id="task-project" required>
-                  <option value="p1" selected="selected">
-                    FlowDesk Web Application (p1)
-                  </option>
-                  <option value="p3">
-                    Campus Event Management System (p3)
-                  </option>
-                </select>
+                <select class="fd-select" id="task-project" required></select>
               </div>
               <div class="col-md-6">
                 <label class="fd-label"
                   >Assignee <span style="color: var(--fd-error)">*</span></label
                 >
-                <select class="fd-select" id="task-assignee" required>
-                  <option value="u2"><span data-fd-user-name>Leader</span> (Leader)</option>
-                  <option value="u5"><span data-fd-user-name>Member</span> (Member)</option>
-                  <option value="u6">Riley Patel (Member)</option>
-                  <option value="u7">Taylor Brooks (Member)</option>
-                </select>
+                <select class="fd-select" id="task-assignee" required></select>
               </div>
               <div class="col-md-4">
                 <label class="fd-label">Priority</label>
@@ -562,7 +510,6 @@
                   type="date"
                   class="fd-input"
                   id="task-due-date"
-                  value="2024-11-15"
                 />
               </div>
               <div class="col-12">
@@ -627,12 +574,7 @@
               </div>
               <div class="col-md-6">
                 <label class="fd-label">Assignee</label>
-                <select class="fd-select" id="edit-task-assignee">
-                  <option value="u2"><span data-fd-user-name>Leader</span> (Leader)</option>
-                  <option value="u5"><span data-fd-user-name>Member</span> (Member)</option>
-                  <option value="u6">Riley Patel (Member)</option>
-                  <option value="u7">Taylor Brooks (Member)</option>
-                </select>
+                <select class="fd-select" id="edit-task-assignee"></select>
               </div>
               <div class="col-md-6">
                 <label class="fd-label">Priority</label>

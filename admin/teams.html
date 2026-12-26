@@ -125,11 +125,7 @@
                   ><i class="bi bi-graph-up"></i> My Progress</a
                 >
                 <div class="fd-dropdown-divider"></div>
-                <div class="fd-dropdown-item" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
-                <div class="fd-dropdown-divider"></div>
-                <a class="fd-dropdown-item danger" href="../login.html"
-                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
-                >
+                <div class="fd-dropdown-item text-danger" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
               </div>
             </div>
           </div>
@@ -171,7 +167,7 @@
                   </div>
                   <span class="fd-badge fd-badge-primary">Semester</span>
                 </div>
-                <div class="fd-stat-value" id="stat-total-teams">4</div>
+                <div class="fd-stat-value" id="stat-total-teams">0</div>
                 <div class="fd-stat-label">Total Teams</div>
               </div>
             </div>
@@ -189,7 +185,7 @@
                   class="fd-stat-value text-success-fd"
                   id="stat-active-teams"
                 >
-                  3
+                  0
                 </div>
                 <div class="fd-stat-label">Active Teams</div>
               </div>
@@ -207,7 +203,7 @@
                   style="color: var(--fd-violet)"
                   id="stat-avg-size"
                 >
-                  2.8
+                  0
                 </div>
                 <div class="fd-stat-label">Average Team Size</div>
               </div>
@@ -227,7 +223,7 @@
                   style="color: var(--fd-cyan)"
                   id="stat-completion-rate"
                 >
-                  56%
+                  0%
                 </div>
                 <div class="fd-stat-label">Avg Project Progress</div>
               </div>
@@ -255,8 +251,8 @@
                   id="team-status-filter"
                   onchange="renderTeamsGrid()"
                 >
-                  <option value="all">All Statuses</option>
-                  <option value="active" selected="selected">
+                  <option value="all" selected="selected">All Statuses</option>
+                  <option value="active">
                     Active Groups
                   </option>
                   <option value="inactive">Inactive / Empty</option>

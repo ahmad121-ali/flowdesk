@@ -9,7 +9,7 @@ function renderMyTasks() {
     t = (document.getElementById("task-search")?.value || "").toLowerCase(),
     s = document.getElementById("task-status-filter")?.value || "all",
     a = document.getElementById("task-priority-filter")?.value || "all";
-  let d = FDState.getTasks((t) => t.assigneeId === e.id);
+  let d = FDState.getTasks((t) => String(t.assigneeId) === String(e.id));
   ("all" !== s && (d = d.filter((e) => e.status === s)),
     "all" !== a && (d = d.filter((e) => e.priority === a)),
     t &&
@@ -18,7 +18,7 @@ function renderMyTasks() {
           e.title.toLowerCase().includes(t) ||
           (e.description || "").toLowerCase().includes(t),
       )));
-  const i = FDState.getTasks((t) => t.assigneeId === e.id),
+  const i = FDState.getTasks((t) => String(t.assigneeId) === String(e.id)),
     n = i.filter((e) => "done" === e.status).length,
     l = i.filter(
       (e) =>
@@ -40,19 +40,33 @@ function renderMyTasks() {
     })
     .join("");
 }
-function toggleTaskDone(e) {
-  (FDState.updateTask(e, {
-    status: "done",
-    completedAt: new Date().toISOString(),
-  }),
-    FDToast.success("Task Completed", "Great job! Task marked as done."),
-    renderMyTasks());
+async function toggleTaskDone(e) {
+  try {
+    await FDState.updateTask(e, {
+      status: "done",
+      column: "done",
+      completedAt: new Date().toISOString(),
+    });
+    await FDState.syncFromBackend();
+    FDToast.success("Task Completed", "Great job! Task marked as done.");
+    renderMyTasks();
+  } catch (err) {
+    FDToast.error("Update Failed", err.message || "Could not update task.");
+  }
 }
-function reopenTask(e) {
-  (FDState.updateTask(e, { status: "in-progress", completedAt: null }),
-    FDToast.info("Task Reopened", "Task marked back in-progress."),
-    renderMyTasks());
+async function reopenTask(e) {
+  try {
+    await FDState.updateTask(e, {
+      status: "in-progress",
+      column: "progress",
+      completedAt: null,
+    });
+    await FDState.syncFromBackend();
+    FDToast.info("Task Reopened", "Task marked back in-progress.");
+    renderMyTasks();
+  } catch (err) {
+    FDToast.error("Update Failed", err.message || "Could not reopen task.");
+  }
 }
-document.addEventListener("DOMContentLoaded", () => {
-  renderMyTasks();
-});
+document.addEventListener("DOMContentLoaded", renderMyTasks);
+document.addEventListener("fd:synced", renderMyTasks);

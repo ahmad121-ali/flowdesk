@@ -1,15 +1,29 @@
 let sortableInstances = [];
 function populateSelects() {
-  const e = FDState.getProjects(),
-    t = FDState.getUsers(),
-    a = document.getElementById("kanban-project-filter"),
+  const user = FDState.getCurrentUser();
+  const isTeacher = user.role === "teacher" || user.role === "admin";
+  const teams = FDState.getTeams();
+  const projects = FDState.getProjects();
+  let users = FDState.getUsers();
+  if (!isTeacher) {
+    const team =
+      teams.find((t) => String(t.leaderId) === String(user.id)) ||
+      teams.find((t) => (t.memberIds || []).some((id) => String(id) === String(user.id))) ||
+      teams[0];
+    if (team && (team.memberIds || []).length) {
+      const ids = new Set(team.memberIds.map(String));
+      const scoped = users.filter((u) => ids.has(String(u.id)));
+      if (scoped.length) users = scoped;
+    }
+  }
+  const a = document.getElementById("kanban-project-filter"),
     n = document.getElementById("task-create-project"),
     l = document.getElementById("task-detail-project");
   let d = '<option value="all">All Projects</option>',
     o = "";
-  (e.forEach((e) => {
-    ((d += `<option value="${e.id}">${escapeHtml(e.title)}</option>`),
-      (o += `<option value="${e.id}">${escapeHtml(e.title)}</option>`));
+  (projects.forEach((p) => {
+    ((d += `<option value="${p.id}">${escapeHtml(p.title)}</option>`),
+      (o += `<option value="${p.id}">${escapeHtml(p.title)}</option>`));
   }),
     a && (a.innerHTML = d),
     n && (n.innerHTML = o),
@@ -19,9 +33,9 @@ function populateSelects() {
     i = document.getElementById("task-detail-assignee");
   let c = '<option value="all">All Assignees</option>',
     u = '<option value="">Unassigned</option>';
-  (t.forEach((e) => {
-    ((c += `<option value="${e.id}">${escapeHtml(e.name)} (${e.role})</option>`),
-      (u += `<option value="${e.id}">${escapeHtml(e.name)} (${e.role})</option>`));
+  (users.forEach((m) => {
+    ((c += `<option value="${m.id}">${escapeHtml(m.name)} (${m.role})</option>`),
+      (u += `<option value="${m.id}">${escapeHtml(m.name)} (${m.role})</option>`));
   }),
     s && (s.innerHTML = c),
     r && (r.innerHTML = u),
@@ -55,8 +69,8 @@ function renderBoard() {
   }),
     FDState.getTasks()
       .filter((l) => {
-        if ("all" !== e && l.projectId !== e) return !1;
-        if ("all" !== t && l.assigneeId !== t) return !1;
+        if ("all" !== e && String(l.projectId) !== String(e)) return !1;
+        if ("all" !== t && String(l.assigneeId) !== String(t)) return !1;
         if ("all" !== a && l.priority !== a) return !1;
         if (n) {
           const e = (l.title || "").toLowerCase().includes(n),
@@ -164,7 +178,7 @@ function openTaskDetailModal(e) {
     (document.getElementById("task-detail-title").value = t.title || ""),
     (document.getElementById("task-detail-desc").value = t.description || ""),
     (document.getElementById("task-detail-project").value =
-      t.projectId || "p1"),
+      t.projectId || ""),
     (document.getElementById("task-detail-column").value =
       t.column ||
       ("in-progress" === t.status ? "progress" : t.status) ||
@@ -206,7 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }),
     document
       .getElementById("form-create-task")
-      ?.addEventListener("submit", (e) => {
+      ?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const t = document.getElementById("task-create-title").value.trim();
         if (!t)
@@ -226,7 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 .map((e) => e.trim())
                 .filter(Boolean)
             : [];
-        (FDState.addTask({
+        await FDState.addTask({
           title: t,
           description: document.getElementById("task-create-desc").value.trim(),
           projectId: a,
@@ -244,14 +258,15 @@ document.addEventListener("DOMContentLoaded", () => {
           priority: d,
           dueDate: o,
           labels: r,
-        }),
-          FDToast.success("Task Created", `Created "${t}"`),
-          FDModal.close("modal-create-task"),
-          renderBoard());
+        });
+        await FDState.syncFromBackend();
+        FDToast.success("Task Created", `Created "${t}"`);
+        FDModal.close("modal-create-task");
+        renderBoard();
       }),
     document
       .getElementById("form-edit-task")
-      ?.addEventListener("submit", (e) => {
+      ?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const t = document.getElementById("task-detail-id").value;
         if (!t) return;
@@ -269,7 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 .map((e) => e.trim())
                 .filter(Boolean)
             : [];
-        (FDState.updateTask(t, {
+        await FDState.updateTask(t, {
           title: a,
           description: document.getElementById("task-detail-desc").value.trim(),
           projectId: document.getElementById("task-detail-project").value,
@@ -288,10 +303,11 @@ document.addEventListener("DOMContentLoaded", () => {
           dueDate: document.getElementById("task-detail-due").value || null,
           labels: d,
           completedAt: "done" === n ? new Date().toISOString() : null,
-        }),
-          FDToast.success("Task Updated", `Changes saved for "${a}"`),
-          FDModal.close("modal-task-detail"),
-          renderBoard());
+        });
+        await FDState.syncFromBackend();
+        FDToast.success("Task Updated", `Changes saved for "${a}"`);
+        FDModal.close("modal-task-detail");
+        renderBoard();
       }),
     document
       .getElementById("btn-delete-task")
@@ -302,13 +318,18 @@ document.addEventListener("DOMContentLoaded", () => {
         FDConfirm.show(
           "Delete Task?",
           `Are you sure you want to permanently delete "${t?.title || "this task"}"? This action cannot be undone.`,
-          () => {
-            (FDState.deleteTask(e),
-              FDToast.warning("Task Deleted", `"${t?.title}" was removed`),
-              FDModal.close("modal-task-detail"),
-              renderBoard());
+          async () => {
+            await FDState.deleteTask(e);
+            await FDState.syncFromBackend();
+            FDToast.warning("Task Deleted", `"${t?.title}" was removed`);
+            FDModal.close("modal-task-detail");
+            renderBoard();
           },
           "danger",
         );
       }));
+});
+document.addEventListener("fd:synced", () => {
+  populateSelects();
+  renderBoard();
 });

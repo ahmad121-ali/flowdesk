@@ -31,7 +31,8 @@ async function handleLogin(event) {
     const res = await FDApi.auth.login(email, password);
     const user = res.user || FDApi.getStoredUser();
     
-    // Sync current session with local state cache
+    // Clear any stale cached state and sync current session
+    localStorage.removeItem('flowdesk_state_v1');
     if (user && typeof FDState !== 'undefined') {
       FDState.setCurrentUser(user);
     }
@@ -78,6 +79,7 @@ async function handleRegister(event) {
       department: dept,
     });
     const user = res.user || FDApi.getStoredUser();
+    localStorage.removeItem('flowdesk_state_v1');
     if (user && typeof FDState !== 'undefined') {
       FDState.setCurrentUser(user);
     }
@@ -101,6 +103,8 @@ async function handleLogout() {
   } catch (e) {
     console.warn(e);
   }
+  localStorage.removeItem('flowdesk_state_v1');
+  localStorage.removeItem('flowdesk_workspace_code');
   const isSub = window.location.pathname.includes('/admin/') || window.location.pathname.includes('/leader/') || window.location.pathname.includes('/member/') || window.location.pathname.includes('/shared/');
   window.location.href = (isSub ? '../' : '') + 'login.html';
 }

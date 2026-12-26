@@ -115,11 +115,7 @@
                   ><i class="bi bi-gear"></i> Settings</a
                 >
                 <div class="fd-dropdown-divider"></div>
-                <div class="fd-dropdown-item" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
-                <div class="fd-dropdown-divider"></div>
-                <a class="fd-dropdown-item danger" href="../login.html"
-                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
-                >
+                <div class="fd-dropdown-item text-danger" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
               </div>
             </div>
           </div>
@@ -301,38 +297,23 @@
               </div>
               <div class="fd-card p-4">
                 <div class="fd-section-title mb-3">
-                  <i class="bi bi-database"></i> Demo Data
+                  <i class="bi bi-shield-check"></i> Session &amp; Account
                 </div>
                 <p class="text-muted" style="font-size: 0.875rem">
-                  This is a demo environment. You can switch roles or reset all
-                  data to defaults at any time.
+                  Your account data and preferences are synchronized with the FlowDesk server.
                 </p>
                 <div class="d-flex flex-column gap-2">
-                  <div class="fd-form-group">
-                    <label class="fd-label">Switch Demo Role</label>
-                    <select
-                      class="fd-select"
-                      id="role-switcher"
-                      onchange="switchRole(this.value)"
-                    >
-                      <option value="u1">Teacher — <span data-fd-user-name>Faculty Supervisor</span></option>
-                      <option value="u2">Leader — <span data-fd-user-name>Leader</span></option>
-                      <option value="u3">Member — Jamie Chen</option>
-                    </select>
-                  </div>
+                  <button
+                    class="btn-fd-secondary w-100"
+                    onclick="FDState.syncFromBackend().then(() => { renderProfileSettings(FDState.getCurrentUser()); FDToast.success('Synced', 'Latest account data loaded from server.'); })"
+                  >
+                    <i class="bi bi-arrow-clockwise"></i> Refresh Server Data
+                  </button>
                   <button
                     class="btn-fd-danger w-100"
-                    onclick="
-                      FDConfirm.show(
-                        'Reset Demo Data',
-                        'This will clear all changes and reload default demo data. Are you sure?',
-                        () => FDState.reset(),
-                        'danger',
-                      )
-                    "
+                    onclick="handleLogout()"
                   >
-                    <i class="bi bi-arrow-counterclockwise"></i> Reset All Demo
-                    Data
+                    <i class="bi bi-box-arrow-right"></i> Sign Out
                   </button>
                 </div>
               </div>

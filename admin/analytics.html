@@ -122,11 +122,7 @@
                   ><i class="bi bi-graph-up"></i> My Progress</a
                 >
                 <div class="fd-dropdown-divider"></div>
-                <div class="fd-dropdown-item" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
-                <div class="fd-dropdown-divider"></div>
-                <a class="fd-dropdown-item danger" href="../login.html"
-                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
-                >
+                <div class="fd-dropdown-item text-danger" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
               </div>
             </div>
           </div>
@@ -196,11 +192,11 @@
                     <i class="bi bi-pie-chart"></i>
                   </div>
                   <span class="fd-stat-trend up"
-                    ><i class="bi bi-arrow-up-short"></i> +8.4%</span
+                    ><i class="bi bi-graph-up"></i> Cohort Avg</span
                   >
                 </div>
                 <div class="fd-stat-value text-success-fd" id="stat-comp-rate">
-                  56%
+                  0%
                 </div>
                 <div class="fd-stat-label">Project Completion Rate</div>
               </div>
@@ -212,11 +208,11 @@
                     <i class="bi bi-stopwatch"></i>
                   </div>
                   <span class="fd-stat-trend up"
-                    ><i class="bi bi-lightning-charge"></i> Fast</span
+                    ><i class="bi bi-lightning-charge"></i> Turnaround</span
                   >
                 </div>
                 <div class="fd-stat-value text-accent" id="stat-turnaround">
-                  1.8d
+                  —
                 </div>
                 <div class="fd-stat-label">Avg Approval Turnaround</div>
               </div>
@@ -236,7 +232,7 @@
                   style="color: var(--fd-cyan)"
                   id="stat-tasks-done"
                 >
-                  2
+                  0
                 </div>
                 <div class="fd-stat-label">Total Tasks Completed</div>
               </div>
@@ -248,7 +244,7 @@
                     <i class="bi bi-calendar-check"></i>
                   </div>
                   <span class="fd-stat-trend up"
-                    ><i class="bi bi-shield-check"></i> 92%</span
+                    ><i class="bi bi-shield-check"></i> Delivery</span
                   >
                 </div>
                 <div
@@ -256,7 +252,7 @@
                   style="color: var(--fd-violet)"
                   id="stat-ontime-rate"
                 >
-                  92%
+                  0%
                 </div>
                 <div class="fd-stat-label">On-Time Delivery Rate</div>
               </div>
@@ -285,7 +281,7 @@
                       style="width: 8px; height: 8px; background: #10b981"
                     ></span>
                     <span class="text-muted">Approved:</span>
-                    <strong id="val-approved">3</strong>
+                    <strong id="val-approved">0</strong>
                   </div>
                   <div>
                     <span
@@ -293,7 +289,7 @@
                       style="width: 8px; height: 8px; background: #f59e0b"
                     ></span>
                     <span class="text-muted">Pending:</span>
-                    <strong id="val-pending">1</strong>
+                    <strong id="val-pending">0</strong>
                   </div>
                   <div>
                     <span
@@ -301,7 +297,7 @@
                       style="width: 8px; height: 8px; background: #8b5cf6"
                     ></span>
                     <span class="text-muted">Revision:</span>
-                    <strong id="val-revision">1</strong>
+                    <strong id="val-revision">0</strong>
                   </div>
                   <div>
                     <span
@@ -309,7 +305,7 @@
                       style="width: 8px; height: 8px; background: #ef4444"
                     ></span>
                     <span class="text-muted">Rejected:</span>
-                    <strong id="val-rejected">1</strong>
+                    <strong id="val-rejected">0</strong>
                   </div>
                 </div>
               </div>
@@ -333,8 +329,8 @@
                     ><i class="bi bi-info-circle"></i> Cumulative tasks closed
                     per instructional cycle</span
                   >
-                  <span class="fw-bold text-success"
-                    >+38% from midterm target</span
+                  <span class="fw-bold text-success" id="timeline-summary-note"
+                    >Live completion burnup</span
                   >
                 </div>
               </div>
@@ -359,8 +355,8 @@
                     >Distribution of Approved, Revisions, and Rejected
                     proposals</span
                   >
-                  <span class="fw-semibold text-primary"
-                    >82% Overall Acceptance</span
+                  <span class="fw-semibold text-primary" id="decisions-acceptance-rate"
+                    >0% Acceptance Rate</span
                   >
                 </div>
               </div>
@@ -381,11 +377,11 @@
                   class="d-flex align-items-center justify-content-between pt-3 border-top mt-2 text-muted"
                   style="font-size: 0.75rem"
                 >
-                  <span
-                    >Alpha Squad leads in sprint deliverable completion</span
+                  <span id="top-team-note"
+                    >No team milestone data yet</span
                   >
-                  <span class="fw-bold" style="color: var(--fd-violet)"
-                    >Top Performer: 68%</span
+                  <span class="fw-bold" style="color: var(--fd-violet)" id="top-team-score"
+                    >Top Performer: 0%</span
                   >
                 </div>
               </div>

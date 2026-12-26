@@ -8,30 +8,99 @@ const defaultFiles = {
   "style.css": "body {\n  font-family: sans-serif;\n  padding: 2rem;\n  background: #f8fafc;\n  color: #1e293b;\n}",
   "script.js": "// Write client scripts here\nconsole.log('FlowDesk Workspace initialized');"
 };
-function loadSavedCode() {
+function parseWorkspaceResponse(e) {
+  if (!e || "object" != typeof e) return null;
+  let t = e.files ?? e.data ?? e;
+  t && "object" == typeof t && !Array.isArray(t) && t.files && (t = t.files);
+  const a = {};
+  if (Array.isArray(t))
+    t.forEach((e) => {
+      if (!e || "object" != typeof e) return;
+      const t = e.filename || e.name || e.path;
+      t && "string" == typeof e.content && (a[t] = e.content);
+    });
+  else if (t && "object" == typeof t)
+    Object.keys(t).forEach((e) => {
+      "string" == typeof t[e] &&
+        (e in defaultFiles || e.includes(".")) &&
+        (a[e] = t[e]);
+    });
+  return Object.keys(a).length ? a : null;
+}
+function getWorkspaceParams() {
+  const e = new URLSearchParams(window.location.search),
+    t = e.get("project_id") || e.get("projectId");
+  if (t) return { project_id: Number(t) || t };
+  if (typeof FDState !== "undefined") {
+    const u = FDState.getCurrentUser();
+    const pid = u?.projectId || FDState.getProjects()[0]?.id;
+    if (pid) return { project_id: Number(pid) || pid };
+  }
+  return void 0;
+}
+async function loadSavedCode() {
   try {
     const e = localStorage.getItem(STORAGE_CODE_KEY);
-    codeFiles = e ? JSON.parse(e) : { ...defaultFiles };
+    codeFiles = e ? { ...defaultFiles, ...JSON.parse(e) } : { ...defaultFiles };
   } catch (e) {
     codeFiles = { ...defaultFiles };
   }
+  if ("undefined" != typeof FDApi && FDApi.isAuthenticated()) {
+    try {
+      const e = await FDApi.workspace.getFiles(getWorkspaceParams()),
+        t = parseWorkspaceResponse(e);
+      if (t) {
+        codeFiles = { ...defaultFiles, ...t };
+        try {
+          localStorage.setItem(STORAGE_CODE_KEY, JSON.stringify(codeFiles));
+        } catch (e) {}
+        (monacoInstance || fallbackTextarea) &&
+          (setEditorContent(codeFiles[activeFile]), updatePreview());
+      }
+    } catch (e) {
+      console.warn("[FlowDesk] Workspace API load failed, using local cache:", e);
+    }
+  }
 }
-function saveCode(e = !0) {
+async function saveCode(e = !0) {
   const t = getCurrentEditorContent();
   codeFiles[activeFile] = t;
   try {
     localStorage.setItem(STORAGE_CODE_KEY, JSON.stringify(codeFiles));
   } catch (e) {}
   updatePreview();
-  if (e) FDToast.success("Saved Successfully", `Changes saved to ${activeFile}`);
+  if ("undefined" != typeof FDApi && FDApi.isAuthenticated()) {
+    try {
+      const t = getWorkspaceParams(),
+        a = t ? { ...t, files: codeFiles } : { files: codeFiles };
+      await FDApi.workspace.save(a);
+      if (e) FDToast.success("Saved Successfully", `Changes saved to ${activeFile}`);
+    } catch (t) {
+      console.warn("[FlowDesk] Workspace API save failed:", t);
+      if (e)
+        FDToast.warning(
+          "Saved Locally",
+          `Could not sync ${activeFile} to server; saved locally.`,
+        );
+    }
+  } else if (e) {
+    FDToast.success("Saved Successfully", `Changes saved to ${activeFile}`);
+  }
 }
 function resetCode() {
   FDConfirm.show(
     "Reset Workspace Code?",
     "Are you sure you want to revert all workspace files to their original default state? Unsaved customizations will be lost.",
-    () => {
+    async () => {
       codeFiles = { ...defaultFiles };
       localStorage.removeItem(STORAGE_CODE_KEY);
+      if ("undefined" != typeof FDApi && FDApi.isAuthenticated()) {
+        try {
+          await FDApi.workspace.reset();
+        } catch (e) {
+          console.warn("[FlowDesk] Workspace API reset failed:", e);
+        }
+      }
       setEditorContent(codeFiles[activeFile]);
       updatePreview();
       FDToast.info("Workspace Reset", "Files restored to default templates.");
@@ -175,6 +244,7 @@ function showFallbackTextarea() {
       updatePreview(),
       updateStatusBar()));
 }
+document.addEventListener("fd:synced", loadSavedCode);
 document.addEventListener("DOMContentLoaded", () => {
   (loadSavedCode(),
     initMonaco(),

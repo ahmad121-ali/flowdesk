@@ -266,6 +266,7 @@
 .fd-breadcrumb-item.current {
   color: var(--fd-text-primary);
   font-weight: 600;
+  flex-shrink: 0;
 }
 .fd-breadcrumb-sep {
   color: var(--fd-text-tertiary);
@@ -595,6 +596,13 @@
 }
 .fd-modal-overlay.open .fd-modal {
   transform: scale(1) translateY(0);
+}
+.fd-modal > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 .fd-modal-lg {
   max-width: 720px;

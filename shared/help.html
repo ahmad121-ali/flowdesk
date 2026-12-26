@@ -115,11 +115,7 @@
                   ><i class="bi bi-gear"></i> Settings</a
                 >
                 <div class="fd-dropdown-divider"></div>
-                <div class="fd-dropdown-item" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
-                <div class="fd-dropdown-divider"></div>
-                <a class="fd-dropdown-item danger" href="../login.html"
-                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
-                >
+                <div class="fd-dropdown-item text-danger" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
               </div>
             </div>
           </div>
@@ -209,12 +205,12 @@
                     <div
                       style="font-weight: 700; color: var(--fd-text-primary)"
                     >
-                      How do I switch between roles?
+                      How do I update my profile or password?
                     </div>
                     <div class="text-muted mt-1" style="font-size: 0.875rem">
-                      Go to Settings and use the "Switch Demo Role" dropdown to
-                      experience the platform from different perspectives —
-                      Teacher, Leader, or Member.
+                      Go to Settings in the sidebar to update your display name,
+                      bio, phone number, notification preferences, and account
+                      password.
                     </div>
                   </div>
                 </div>
@@ -240,12 +236,7 @@
                 </div>
                 <button
                   class="btn-fd-primary w-100"
-                  onclick="
-                    FDToast.info(
-                      'Support',
-                      'Demo mode — support tickets are disabled.',
-                    )
-                  "
+                  data-fd-open-modal="modal-support-ticket"
                 >
                   <i class="bi bi-envelope"></i> Send Support Request
                 </button>
@@ -256,11 +247,11 @@
                 </div>
                 <div class="row g-2" style="font-size: 0.85rem">
                   <div class="col-6 text-muted">Version</div>
-                  <div class="col-6 fw-semibold">1.0 Demo</div>
+                  <div class="col-6 fw-semibold">1.0</div>
                   <div class="col-6 text-muted">Mode</div>
-                  <div class="col-6 fw-semibold">Local Demo</div>
-                  <div class="col-6 text-muted">Storage</div>
-                  <div class="col-6 fw-semibold">localStorage</div>
+                  <div class="col-6 fw-semibold">Live API</div>
+                  <div class="col-6 text-muted">Backend</div>
+                  <div class="col-6 fw-semibold">Laravel REST API</div>
                   <div class="col-6 text-muted">Framework</div>
                   <div class="col-6 fw-semibold">Vanilla JS</div>
                 </div>
@@ -269,6 +260,34 @@
           </div>
         </div>
       </main>
+    </div>
+    <div id="modal-support-ticket" class="fd-modal-overlay">
+      <div class="fd-modal">
+        <div class="fd-modal-header">
+          <div class="fd-modal-title">
+            <i class="bi bi-headset text-accent"></i> Submit Support Request
+          </div>
+          <button class="fd-modal-close" data-fd-close-modal="modal-support-ticket">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <form onsubmit="submitSupportTicket(event)">
+          <div class="fd-modal-body">
+            <div class="fd-form-group">
+              <label class="fd-label">Subject <span class="text-danger">*</span></label>
+              <input type="text" class="fd-input" id="support-subject" placeholder="Briefly describe the issue..." required />
+            </div>
+            <div class="fd-form-group">
+              <label class="fd-label">Message <span class="text-danger">*</span></label>
+              <textarea class="fd-input" id="support-message" rows="4" placeholder="Provide details so we can help you quickly..." required></textarea>
+            </div>
+          </div>
+          <div class="fd-modal-footer">
+            <button type="button" class="btn-fd-secondary" data-fd-close-modal="modal-support-ticket">Cancel</button>
+            <button type="submit" class="btn-fd-primary"><i class="bi bi-send"></i> Send Request</button>
+          </div>
+        </form>
+      </div>
     </div>
     <div id="fd-search-overlay" class="fd-search-overlay">
       <div class="fd-search-box">
@@ -297,5 +316,21 @@
     <script src="../assets/js/auth.js"></script>
     <script src="../assets/js/navigation.js"></script>
     <script src="../assets/js/forms.js"></script>
+    <script>
+      async function submitSupportTicket(event) {
+        event.preventDefault();
+        const subject = document.getElementById("support-subject").value.trim();
+        const message = document.getElementById("support-message").value.trim();
+        if (!subject || !message) return;
+        try {
+          const res = await FDApi.support.create({ subject, message });
+          FDToast.success("Request Sent", res.message || "Support ticket created.");
+          FDModal.close("modal-support-ticket");
+          event.target.reset();
+        } catch (err) {
+          FDToast.error("Request Failed", err.message || "Could not submit support request.");
+        }
+      }
+    </script>
   </body>
 </html>

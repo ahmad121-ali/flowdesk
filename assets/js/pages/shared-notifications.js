@@ -58,17 +58,17 @@ function renderNotifications() {
     : (i.innerHTML =
         '\n          <div class="fd-empty py-5">\n            <i class="bi bi-bell-slash text-muted" style="font-size:2.5rem"></i>\n            <div class="fd-empty-title">No Notifications</div>\n            <div class="fd-empty-desc">You\'re all caught up! No notifications match this filter.</div>\n          </div>');
 }
-function markRead(t) {
-  (FDState.markNotificationRead(t), renderNotifications());
-}
-function markAllRead() {
-  const t = FDState.getCurrentUser();
-  (FDState.getNotifications(t.id).forEach((t) =>
-    FDState.markNotificationRead(t.id),
-  ),
-    FDToast.success("Done", "All notifications marked as read."),
-    renderNotifications());
-}
-document.addEventListener("DOMContentLoaded", () => {
+async function markRead(t) {
+  await FDState.markNotificationRead(t);
   renderNotifications();
-});
+  if (typeof refreshNavigationChrome === "function") refreshNavigationChrome();
+}
+async function markAllRead() {
+  const t = FDState.getCurrentUser();
+  await FDState.markAllNotificationsRead(t.id);
+  FDToast.success("Done", "All notifications marked as read.");
+  renderNotifications();
+  if (typeof refreshNavigationChrome === "function") refreshNavigationChrome();
+}
+document.addEventListener("DOMContentLoaded", renderNotifications);
+document.addEventListener("fd:synced", renderNotifications);

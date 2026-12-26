@@ -125,11 +125,7 @@
                   ><i class="bi bi-graph-up"></i> My Progress</a
                 >
                 <div class="fd-dropdown-divider"></div>
-                <div class="fd-dropdown-item" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
-                <div class="fd-dropdown-divider"></div>
-                <a class="fd-dropdown-item danger" href="../login.html"
-                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
-                >
+                <div class="fd-dropdown-item text-danger" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
               </div>
             </div>
           </div>
@@ -169,7 +165,7 @@
                   </div>
                   <span class="fd-badge fd-badge-primary">All</span>
                 </div>
-                <div class="fd-stat-value" id="count-total">10</div>
+                <div class="fd-stat-value" id="count-total">0</div>
                 <div class="fd-stat-label">Total Users</div>
               </div>
             </div>
@@ -182,7 +178,7 @@
                   <span class="fd-badge fd-badge-warning">Leads</span>
                 </div>
                 <div class="fd-stat-value text-warning-fd" id="count-leaders">
-                  3
+                  0
                 </div>
                 <div class="fd-stat-label">Team Leaders</div>
               </div>
@@ -200,7 +196,7 @@
                   style="color: var(--fd-violet)"
                   id="count-members"
                 >
-                  6
+                  0
                 </div>
                 <div class="fd-stat-label">Members</div>
               </div>
@@ -216,7 +212,7 @@
                   >
                 </div>
                 <div class="fd-stat-value text-success-fd" id="count-active">
-                  9
+                  0
                 </div>
                 <div class="fd-stat-label">Active Accounts</div>
               </div>
@@ -230,7 +226,7 @@
                   <span class="fd-badge fd-badge-danger no-dot">Suspended</span>
                 </div>
                 <div class="fd-stat-value text-danger-fd" id="count-inactive">
-                  1
+                  0
                 </div>
                 <div class="fd-stat-label">Inactive Accounts</div>
               </div>
@@ -238,7 +234,7 @@
           </div>
           <div class="fd-card p-3 mb-4">
             <div class="row g-2 align-items-center">
-              <div class="col-lg-4 col-md-5">
+              <div class="col-lg-4 col-md-4">
                 <div class="position-relative">
                   <i
                     class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"
@@ -259,7 +255,7 @@
                   onchange="renderUsersTable()"
                 >
                   <option value="all">All Roles</option>
-                  <option value="teacher">Teachers / Faculty</option>
+                  <option value="admin">Super Admin (Teacher / Supervisor)</option>
                   <option value="leader">Team Leaders</option>
                   <option value="member">Student Members</option>
                 </select>
@@ -275,7 +271,7 @@
                   <option value="inactive">Suspended / Inactive</option>
                 </select>
               </div>
-              <div class="col-lg-2 col-md-1 text-lg-end">
+              <div class="col-lg-2 col-md-2 text-lg-end">
                 <button class="btn-fd-ghost w-100" onclick="resetUserFilters()">
                   <i class="bi bi-arrow-counterclockwise"></i> Reset
                 </button>
@@ -304,7 +300,7 @@
                     <th>Assigned Team</th>
                     <th>Status</th>
                     <th>Joined Date</th>
-                    <th class="text-end" style="min-width: 130px">Actions</th>
+                    <th class="text-end" style="min-width: 100px">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="users-table-body"></tbody>
@@ -375,8 +371,7 @@
             >
               <i class="bi bi-info-circle-fill"></i>
               <span
-                >Demo Mode — Local role switch will update permissions and
-                sidebar options immediately.</span
+                >Updating the user's role saves changes directly to the server and updates their workspace permissions.</span
               >
             </div>
             <div class="mb-3">
@@ -394,7 +389,7 @@
               <select class="fd-select" id="role-modal-select" required>
                 <option value="member">Student Member</option>
                 <option value="leader">Team Leader</option>
-                <option value="teacher">Teacher / Instructor</option>
+                <option value="admin">Super Admin (Teacher / Supervisor)</option>
               </select>
             </div>
           </div>
@@ -472,7 +467,7 @@
                   <select class="fd-select" id="invite-role">
                     <option value="member">Student Member</option>
                     <option value="leader">Team Leader</option>
-                    <option value="teacher">Faculty Teacher</option>
+                    <option value="admin">Super Admin (Teacher / Supervisor)</option>
                   </select>
                 </div>
               </div>

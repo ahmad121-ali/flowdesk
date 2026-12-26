@@ -63,6 +63,11 @@ const FD_NAV = {
             icon: "bi-diagram-3",
             label: "Teams & Groups",
           },
+          {
+            href: "../shared/reviews.html",
+            icon: "bi-eye",
+            label: "Deliverable Reviews",
+          },
         ],
       },
       {
@@ -215,13 +220,13 @@ const FD_NAV = {
     ],
   },
   FD_BREADCRUMBS = {
-    "dashboard.html": ["Home", "Admin", "Dashboard"],
-    "approvals.html": ["Home", "Admin", "Approval Center"],
-    "projects.html": ["Home", "Admin", "Projects"],
-    "users.html": ["Home", "Admin", "Users"],
-    "teams.html": ["Home", "Admin", "Teams & Groups"],
-    "analytics.html": ["Home", "Admin", "Analytics"],
-    "audit-logs.html": ["Home", "Admin", "Audit Logs"],
+    "dashboard.html": ["Home", "Teacher", "Dashboard"],
+    "approvals.html": ["Home", "Teacher", "Approval Center"],
+    "projects.html": ["Home", "Teacher", "Projects"],
+    "users.html": ["Home", "Teacher", "Users"],
+    "teams.html": ["Home", "Teacher", "Teams & Groups"],
+    "analytics.html": ["Home", "Teacher", "Analytics"],
+    "audit-logs.html": ["Home", "Teacher", "Audit Logs"],
     "project-proposals.html": ["Home", "Leader", "Project Proposals"],
     "tasks.html": ["Home", "Leader", "Tasks"],
     "team.html": ["Home", "Leader", "My Team"],
@@ -248,11 +253,11 @@ function renderSidebar() {
   if (!e) return;
   const a = FDState.getCurrentRole(),
     t = FDState.getCurrentUser(),
-    r = FD_NAV[a] || FD_NAV.member,
+    r = FD_NAV[a === "admin" ? "teacher" : a] || FD_NAV.member,
     s = window.location.pathname.split("/").pop() || "",
     l = FDState.getProjects((e) => "pending" === e.proposalStatus).length,
     i = FDState.getTasks(
-      (e) => e.assigneeId === t.id && "done" !== e.status,
+      (e) => String(e.assigneeId) === String(t.id) && "done" !== e.status,
     ).length;
   let o = "";
   (r.forEach((e) => {
@@ -288,8 +293,12 @@ function renderSidebar() {
 function renderBreadcrumb() {
   const e = document.getElementById("fd-breadcrumb");
   if (!e) return;
-  const a = window.location.pathname.split("/").pop() || "",
-    t = FD_BREADCRUMBS[a] || ["Home"];
+  const a = window.location.pathname.split("/").pop() || "";
+  let t = FD_BREADCRUMBS[a] || ["Home"];
+  if ("dashboard.html" === a) {
+    const r = FDState.getCurrentRole();
+    t = ["Home", "leader" === r ? "Leader" : "member" === r ? "Member" : "admin" === r ? "Super Admin" : "Teacher", "Dashboard"];
+  }
   e.innerHTML = t
     .map(
       (e, a) =>
@@ -303,6 +312,10 @@ function renderTopbarUser() {
     ((a.textContent = e.avatar), (a.style.background = e.avatarColor));
   });
 }
-document.addEventListener("DOMContentLoaded", () => {
-  (renderSidebar(), renderBreadcrumb(), renderTopbarUser());
-});
+function refreshNavigationChrome() {
+  renderSidebar();
+  renderBreadcrumb();
+  renderTopbarUser();
+}
+document.addEventListener("DOMContentLoaded", refreshNavigationChrome);
+document.addEventListener("fd:synced", refreshNavigationChrome);

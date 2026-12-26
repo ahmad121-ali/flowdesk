@@ -229,7 +229,9 @@ function initProfileDropdown() {
       .querySelectorAll("[data-fd-user-email]")
       .forEach((t) => (t.textContent = e.email)));
   const t = document.querySelector(".fd-sidebar-user .fd-avatar");
-  (t && ((t.textContent = e.avatar), (t.style.background = e.avatarColor)),
+  t && ((t.textContent = e.avatar), (t.style.background = e.avatarColor));
+  if (!window.__fdDropdownWired) {
+    window.__fdDropdownWired = !0;
     document.querySelectorAll("[data-fd-dropdown-toggle]").forEach((e) => {
       const t = e.dataset.fdDropdownToggle;
       e.addEventListener("click", (e) => {
@@ -241,12 +243,13 @@ function initProfileDropdown() {
             e !== o && e.classList.remove("open");
           });
       });
-    }),
+    });
     document.addEventListener("click", () => {
       document
         .querySelectorAll(".fd-dropdown-menu.open")
         .forEach((e) => e.classList.remove("open"));
-    }));
+    });
+  }
 }
 function initTabs() {
   document.querySelectorAll(".fd-tabs").forEach((e) => {
@@ -268,45 +271,8 @@ function initTabs() {
     });
   });
 }
-function initRoleSwitcher() {
-  document.querySelectorAll(".fd-role-btn").forEach((e) => {
-    const t = e.dataset.userId;
-    t &&
-      (t === FDState.getCurrentUser().id && e.classList.add("active"),
-      e.addEventListener("click", () => {
-        FDState.switchUser(t);
-        const e = FDState.getUser(t),
-          o = window.location.pathname,
-          n =
-            o.includes("/admin/") ||
-            o.includes("/leader/") ||
-            o.includes("/member/") ||
-            o.includes("/shared/")
-              ? "../"
-              : "",
-          a = {
-            teacher: n + "admin/dashboard.html",
-            leader: n + "leader/dashboard.html",
-            member: n + "member/dashboard.html",
-          };
-        (FDToast.success(
-          "Switched to " + e.name,
-          "Redirecting to your dashboard…",
-        ),
-          setTimeout(() => {
-            window.location.href = a[e.role] || a.member;
-          }, 1200));
-      }));
-  });
-}
-function initResetDemo() {
-  document.querySelectorAll("[data-fd-reset-demo]").forEach((e) => {
-    e.addEventListener("click", () => {
-      confirm("Reset all demo data to defaults? This will reload the page.") &&
-        FDState.reset();
-    });
-  });
-}
+function initRoleSwitcher() {}
+function initResetDemo() {}
 function animateCounters() {
   document.querySelectorAll("[data-count-to]").forEach((e) => {
     const t = parseInt(e.dataset.countTo, 10),
@@ -355,6 +321,15 @@ function animateCounters() {
         t.target === e && e.classList.remove("open");
       });
     }),
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (document.getElementById("fd-confirm-overlay")?.classList.contains("open")) {
+        FDConfirm.cancel();
+      } else {
+        FDModal.closeAll();
+      }
+    }
+  }),
   (window.FDConfirm = {
     _callback: null,
     show(e, t, o, n = "danger") {
@@ -385,19 +360,22 @@ function animateCounters() {
       return;
     }
 
+    initTheme();
+    initProfileDropdown();
+    initNotifBadge();
+
     if (typeof FDState !== "undefined" && FDState.syncFromBackend) {
       await FDState.syncFromBackend();
     }
 
-    (initTheme(),
-      initSidebar(),
+    (initSidebar(),
       initProfileDropdown(),
       initNotifBadge(),
       FDSearch.init(),
       initTabs(),
-      initRoleSwitcher(),
-      initResetDemo(),
       animateCounters(),
+      (window.__fdSynced = !0),
+      document.dispatchEvent(new CustomEvent("fd:synced")),
       setTimeout(() => {
         document
           .querySelectorAll(".fd-modal-overlay, .fd-drawer-overlay")

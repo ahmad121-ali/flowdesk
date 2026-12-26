@@ -122,11 +122,7 @@
                   ><i class="bi bi-graph-up"></i> My Progress</a
                 >
                 <div class="fd-dropdown-divider"></div>
-                <div class="fd-dropdown-item" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
-                <div class="fd-dropdown-divider"></div>
-                <a class="fd-dropdown-item danger" href="../login.html"
-                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
-                >
+                <div class="fd-dropdown-item text-danger" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
               </div>
             </div>
           </div>
@@ -164,7 +160,7 @@
                   <span class="fd-badge fd-badge-warning">Queue</span>
                 </div>
                 <div class="fd-stat-value text-warning-fd" id="stat-pending">
-                  1
+                  0
                 </div>
                 <div class="fd-stat-label">Pending Review</div>
               </div>
@@ -178,7 +174,7 @@
                   <span class="fd-badge fd-badge-success no-dot">Ready</span>
                 </div>
                 <div class="fd-stat-value text-success-fd" id="stat-approved">
-                  3
+                  0
                 </div>
                 <div class="fd-stat-label">Approved Projects</div>
               </div>
@@ -192,7 +188,7 @@
                   <span class="fd-badge fd-badge-danger no-dot">Declined</span>
                 </div>
                 <div class="fd-stat-value text-danger-fd" id="stat-rejected">
-                  1
+                  0
                 </div>
                 <div class="fd-stat-label">Rejected Proposals</div>
               </div>
@@ -210,7 +206,7 @@
                   style="color: var(--fd-violet)"
                   id="stat-revision"
                 >
-                  1
+                  0
                 </div>
                 <div class="fd-stat-label">Revision Requested</div>
               </div>
@@ -282,7 +278,7 @@
               onclick="switchTab('pending')"
             >
               <i class="bi bi-clock-history"></i> Pending Review
-              <span class="fd-tab-count" id="tab-count-pending">1</span>
+              <span class="fd-tab-count" id="tab-count-pending">0</span>
             </button>
             <button
               class="fd-tab"
@@ -290,7 +286,7 @@
               onclick="switchTab('approved')"
             >
               <i class="bi bi-check-circle"></i> Approved
-              <span class="fd-tab-count" id="tab-count-approved">3</span>
+              <span class="fd-tab-count" id="tab-count-approved">0</span>
             </button>
             <button
               class="fd-tab"
@@ -298,7 +294,7 @@
               onclick="switchTab('rejected')"
             >
               <i class="bi bi-x-circle"></i> Rejected
-              <span class="fd-tab-count" id="tab-count-rejected">1</span>
+              <span class="fd-tab-count" id="tab-count-rejected">0</span>
             </button>
             <button
               class="fd-tab"
@@ -306,11 +302,11 @@
               onclick="switchTab('revision')"
             >
               <i class="bi bi-arrow-repeat"></i> Revision Requested
-              <span class="fd-tab-count" id="tab-count-revision">1</span>
+              <span class="fd-tab-count" id="tab-count-revision">0</span>
             </button>
             <button class="fd-tab" data-tab="all" onclick="switchTab('all')">
               <i class="bi bi-collection"></i> All Proposals
-              <span class="fd-tab-count" id="tab-count-all">6</span>
+              <span class="fd-tab-count" id="tab-count-all">0</span>
             </button>
           </div>
           <div class="fd-table-container mb-4">
@@ -355,7 +351,7 @@
                 Records
               </div>
               <span class="fd-badge fd-badge-muted" id="history-count-badge"
-                >5 Reviewed</span
+                >0 Records</span
               >
             </div>
             <div class="fd-table-wrapper">
@@ -456,8 +452,7 @@
                 rows="4"
                 placeholder="Provide constructive comments, expectations, or required emphasis..."
                 required
-              >
-Proposal approved. The scope is well-defined and aligned with course learning outcomes. Maintain strict adherence to milestone deadlines.</textarea>
+              ></textarea>
             </div>
           </div>
           <div class="fd-modal-footer">
@@ -597,8 +592,7 @@ Proposal approved. The scope is well-defined and aligned with course learning ou
                 rows="4"
                 placeholder="Specify which sections, objectives, or architectures require modification..."
                 required
-              >
-Please refine the architecture diagrams, clarify real-time data handling mechanisms, and ensure all milestone dates are strictly within the academic calendar.</textarea>
+              ></textarea>
             </div>
           </div>
           <div class="fd-modal-footer">

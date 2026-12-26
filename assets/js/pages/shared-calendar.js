@@ -23,12 +23,12 @@ function renderCalendar() {
     o = document.getElementById("calendar-grid");
   let s = "";
   for (let e = 0; e < a; e++)
-    s += '<div class="col" style="padding:0.25rem"></div>';
+    s += '<div style="padding:0.2rem"></div>';
   for (let n = 1; n <= d; n++) {
     const a = `${e}-${String(t + 1).padStart(2, "0")}-${String(n).padStart(2, "0")}`,
       d = n === i.getDate() && t === i.getMonth() && e === i.getFullYear(),
       o = r[a];
-    s += `\n          <div class="col" style="padding:0.2rem">\n            <div style="text-align:center;border-radius:8px;padding:0.4rem 0.2rem;cursor:${o ? "pointer" : "default"};\n                        background:${d ? "var(--fd-accent)" : o ? "var(--fd-accent-light)" : "transparent"};\n                        color:${d ? "#fff" : "var(--fd-text-primary)"};font-size:0.8rem;font-weight:${d ? "700" : "400"}"\n                 title="${o ? o.map((e) => e.title).join(", ") : ""}">\n              ${n}\n              ${o ? `<div style="width:4px;height:4px;border-radius:50%;background:${d ? "#fff" : "var(--fd-accent)"};margin:2px auto 0"></div>` : ""}\n            </div>\n          </div>`;
+    s += `\n          <div style="padding:0.15rem">\n            <div style="text-align:center;border-radius:8px;padding:0.45rem 0.2rem;cursor:${o ? "pointer" : "default"};\n                        background:${d ? "var(--fd-accent)" : o ? "var(--fd-accent-light)" : "transparent"};\n                        color:${d ? "#fff" : "var(--fd-text-primary)"};font-size:0.8rem;font-weight:${d ? "700" : "400"}"\n                 title="${o ? o.map((e) => e.title).join(", ") : ""}">\n              ${n}\n              ${o ? `<div style="width:4px;height:4px;border-radius:50%;background:${d ? "#fff" : "var(--fd-accent)"};margin:2px auto 0"></div>` : ""}\n            </div>\n          </div>`;
   }
   o.innerHTML = s;
 }
@@ -47,6 +47,9 @@ function renderUpcoming() {
       .join("") ||
     '<div class="text-muted text-center py-3" style="font-size:0.875rem">No upcoming deadlines 🎉</div>';
 }
-document.addEventListener("DOMContentLoaded", () => {
-  (renderCalendar(), renderUpcoming());
-});
+function renderAllCalendar() {
+  renderCalendar();
+  renderUpcoming();
+}
+document.addEventListener("DOMContentLoaded", renderAllCalendar);
+document.addEventListener("fd:synced", renderAllCalendar);

@@ -1,49 +1,97 @@
+let statusChartInstance = null;
+let submissionsChartInstance = null;
 
-let statusChartInstance = null,
-  submissionsChartInstance = null;
 function renderDashboardStats() {
-  const e = FDState.getStats(),
-    t = FDState.getUsers(),
-    n = FDState.getProjects(),
-    a = n.filter(
-      (e) => "approved" === e.status || "in-progress" === e.status,
-    ).length,
-    s = n.filter((e) => "pending" === e.proposalStatus).length,
-    r = n.filter((e) => "approved" === e.proposalStatus).length,
-    d = n.filter((e) => "rejected" === e.proposalStatus).length;
-  ((document.getElementById("stat-total-users").textContent = t.length),
-    (document.getElementById("stat-active-projects").textContent = a),
-    (document.getElementById("stat-pending-proposals").textContent = s),
-    (document.getElementById("top-pending-badge").textContent = s),
-    (document.getElementById("stat-approved-projects").textContent = r),
-    (document.getElementById("stat-rejected-proposals").textContent = d),
-    (document.getElementById("stat-overdue-tasks").textContent =
-      e.overdueTasks),
-    (document.getElementById("legend-approved").textContent = r),
-    (document.getElementById("legend-pending").textContent = s),
-    (document.getElementById("legend-revision").textContent = n.filter(
-      (e) => "revision" === e.proposalStatus,
-    ).length),
-    (document.getElementById("legend-rejected").textContent = d),
-    (document.getElementById("total-projects-badge").textContent =
-      `${n.length} Total`));
+  const stats = FDState.getStats();
+  const users = FDState.getUsers();
+  const projects = FDState.getProjects();
+  const teams = FDState.getTeams();
+
+  const activeProjects = projects.filter(
+    (p) =>
+      (p.proposalStatus === "approved" || p.status === "approved" || p.status === "in-progress" || p.status === "in_progress") &&
+      p.status !== "completed" &&
+      p.status !== "archived",
+  ).length;
+  const pendingCount = projects.filter((p) => p.proposalStatus === "pending").length;
+  const approvedCount = projects.filter((p) => p.proposalStatus === "approved").length;
+  const revisionCount = projects.filter((p) => p.proposalStatus === "revision").length;
+  const rejectedCount = projects.filter((p) => p.proposalStatus === "rejected").length;
+  const activeTeamsCount = teams.filter((t) => t.status === "active").length;
+
+  document.getElementById("stat-total-users").textContent = users.length;
+  document.getElementById("stat-active-projects").textContent = activeProjects;
+  document.getElementById("stat-pending-proposals").textContent = pendingCount;
+  document.getElementById("top-pending-badge").textContent = pendingCount;
+  document.getElementById("stat-approved-projects").textContent = approvedCount;
+  document.getElementById("stat-rejected-proposals").textContent = rejectedCount;
+  document.getElementById("stat-overdue-tasks").textContent = stats.overdueTasks;
+
+  document.getElementById("legend-approved").textContent = approvedCount;
+  document.getElementById("legend-pending").textContent = pendingCount;
+  document.getElementById("legend-revision").textContent = revisionCount;
+  document.getElementById("legend-rejected").textContent = rejectedCount;
+  document.getElementById("total-projects-badge").textContent = `${projects.length} Total`;
+
+  const teamsCountEl = document.getElementById("teams-active-count");
+  if (teamsCountEl) {
+    teamsCountEl.textContent = `${activeTeamsCount} Active Team${activeTeamsCount === 1 ? "" : "s"}`;
+  }
 }
+
+function buildWeeklyFallback() {
+  const projects = FDState.getProjects();
+  const deliverables = FDState.getDeliverables();
+  const labels = [];
+  const proposals = [];
+  const reviewed = [];
+  const now = new Date();
+
+  for (let i = 5; i >= 0; i--) {
+    const start = new Date(now);
+    start.setDate(now.getDate() - i * 7);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 7);
+
+    labels.push(start.toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+    proposals.push(
+      projects.filter((p) => {
+        const dt = p.submittedAt || p.createdAt;
+        if (!dt) return false;
+        const d = new Date(dt);
+        return d >= start && d < end;
+      }).length,
+    );
+    reviewed.push(
+      deliverables.filter((d) => {
+        const dt = d.reviewedAt || d.submittedAt;
+        if (!dt) return false;
+        const parsed = new Date(dt);
+        return parsed >= start && parsed < end;
+      }).length,
+    );
+  }
+  return { labels, proposals, deliverables: reviewed };
+}
+
 function renderCharts() {
-  const e = FDState.getProjects(),
-    t = e.filter((e) => "approved" === e.proposalStatus).length,
-    n = e.filter((e) => "pending" === e.proposalStatus).length,
-    a = e.filter((e) => "revision" === e.proposalStatus).length,
-    s = e.filter((e) => "rejected" === e.proposalStatus).length,
-    r = document.getElementById("chart-project-status");
-  r &&
-    (statusChartInstance && statusChartInstance.destroy(),
-    (statusChartInstance = new Chart(r, {
+  const projects = FDState.getProjects();
+  const approved = projects.filter((p) => p.proposalStatus === "approved").length;
+  const pending = projects.filter((p) => p.proposalStatus === "pending").length;
+  const revision = projects.filter((p) => p.proposalStatus === "revision").length;
+  const rejected = projects.filter((p) => p.proposalStatus === "rejected").length;
+
+  const statusCanvas = document.getElementById("chart-project-status");
+  if (statusCanvas) {
+    if (statusChartInstance) statusChartInstance.destroy();
+    statusChartInstance = new Chart(statusCanvas, {
       type: "doughnut",
       data: {
         labels: ["Approved", "Pending", "Revision", "Rejected"],
         datasets: [
           {
-            data: [t, n, a, s],
+            data: [approved, pending, revision, rejected],
             backgroundColor: ["#10b981", "#f59e0b", "#8b5cf6", "#ef4444"],
             borderWidth: 2,
             borderColor: "#ffffff",
@@ -51,42 +99,56 @@ function renderCharts() {
         ],
       },
       options: {
-        responsive: !0,
-        maintainAspectRatio: !1,
+        responsive: true,
+        maintainAspectRatio: false,
         plugins: {
-          legend: { display: !1 },
+          legend: { display: false },
           tooltip: {
-            callbacks: { label: (e) => ` ${e.label}: ${e.raw} project(s)` },
+            callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.raw} project(s)` },
           },
         },
         cutout: "72%",
       },
-    })));
-  const d = document.getElementById("chart-weekly-submissions");
-  d &&
-    (submissionsChartInstance && submissionsChartInstance.destroy(),
-    (submissionsChartInstance = new Chart(d, {
+    });
+  }
+
+  const analytics = FDState.getAnalytics();
+  const weekly = analytics?.weeklySubmissions || buildWeeklyFallback();
+  const totalWeekly = [...(weekly.proposals || []), ...(weekly.deliverables || [])].reduce(
+    (sum, val) => sum + (Number(val) || 0),
+    0,
+  );
+  const velocityBadge = document.getElementById("weekly-velocity-badge");
+  if (velocityBadge) {
+    velocityBadge.textContent = `${totalWeekly} submission${totalWeekly === 1 ? "" : "s"}`;
+    velocityBadge.className = totalWeekly > 0 ? "text-success" : "text-muted";
+  }
+
+  const subCanvas = document.getElementById("chart-weekly-submissions");
+  if (subCanvas) {
+    if (submissionsChartInstance) submissionsChartInstance.destroy();
+    submissionsChartInstance = new Chart(subCanvas, {
       type: "bar",
       data: {
-        labels: ["Wk 38", "Wk 39", "Wk 40", "Wk 41", "Wk 42", "Wk 43"],
+        labels: weekly.labels || [],
         datasets: [
           {
             label: "Proposals Submitted",
-            data: [1, 2, 0, 3, 1, 2],
+            data: weekly.proposals || [],
             backgroundColor: "#6366f1",
             borderRadius: 4,
           },
           {
             label: "Deliverables Reviewed",
-            data: [0, 1, 2, 2, 3, 2],
+            data: weekly.deliverables || [],
             backgroundColor: "#06b6d4",
             borderRadius: 4,
           },
         ],
       },
       options: {
-        responsive: !0,
-        maintainAspectRatio: !1,
+        responsive: true,
+        maintainAspectRatio: false,
         plugins: {
           legend: {
             position: "top",
@@ -94,162 +156,244 @@ function renderCharts() {
           },
         },
         scales: {
-          x: { grid: { display: !1 } },
-          y: { beginAtZero: !0, ticks: { stepSize: 1 } },
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { stepSize: 1 } },
         },
       },
-    })));
+    });
+  }
 }
+
 function renderPendingQueue() {
-  const e = document.getElementById("pending-queue-list");
-  if (!e) return;
-  const t = FDState.getProjects((e) => "pending" === e.proposalStatus);
-  0 !== t.length
-    ? (e.innerHTML = t
-        .map((e) => {
-          const t = FDState.getUser(e.leaderId),
-            n = FDState.getTeam(e.teamId);
-          return `\n          <div class="p-3 mb-2 rounded border" style="background:var(--fd-bg-primary);transition:transform 0.2s">\n            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">\n              <span class="fd-badge fd-badge-warning">Queue #${e.queuePosition || 1}</span>\n              <span class="text-muted" style="font-size:0.75rem">${formatDate(e.submittedAt)}</span>\n            </div>\n            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;color:var(--fd-text-primary)">${e.title}</div>\n            <div class="d-flex align-items-center gap-2 mb-3" style="font-size:0.8rem;color:var(--fd-text-secondary)">\n              ${avatarHtml(e.leaderId, "xs")}\n              <span>${t?.name || "Unknown"} (${n?.name || "Team"})</span>\n            </div>\n            <div class="d-flex align-items-center justify-content-between pt-2 border-top">\n              <span class="fd-badge fd-badge-info">${e.category}</span>\n              <a href="../admin/approvals.html" class="btn-fd-primary btn-sm py-1 px-3">\n                <i class="bi bi-pencil-square"></i> Review\n              </a>\n            </div>\n          </div>\n        `;
-        })
-        .join(""))
-    : (e.innerHTML =
-        '\n          <div class="fd-empty py-4">\n            <i class="bi bi-check-circle-fill text-success" style="font-size:2rem"></i>\n            <div class="fd-empty-title">Queue is Clean</div>\n            <div class="fd-empty-desc">No proposals waiting for teacher review.</div>\n          </div>');
-}
-function renderRecentActivity() {
-  const e = document.getElementById("recent-activity-list");
-  if (!e) return;
-  const t = FDState.getActivityLog().slice(0, 5);
-  0 !== t.length
-    ? (e.innerHTML = t
-        .map((e) => {
-          const t = FDState.getUser(e.userId),
-            n = e.icon || "bi-activity",
-            a = e.color || "primary";
-          return `\n          <div class="fd-activity-item py-2">\n            <div class="fd-activity-icon" style="background:var(--fd-${a}-light, rgba(99,102,241,0.12)); color:var(--fd-${a}, var(--fd-accent)); font-size:0.8rem">\n              <i class="bi ${n}"></i>\n            </div>\n            <div class="fd-activity-content">\n              <div class="fd-activity-text">\n                <strong>${t?.name || "User"}</strong> ${e.action?.replace(/_/g, " ")}\n                ${e.entityTitle ? `<span class="text-accent">"${truncate(e.entityTitle, 32)}"</span>` : ""}\n              </div>\n              <div class="fd-activity-time">${FDState.relativeTime(e.timestamp)}</div>\n            </div>\n          </div>\n        `;
-        })
-        .join(""))
-    : (e.innerHTML =
-        '<div class="text-muted text-center py-3">No recent activities</div>');
-}
-function renderTeamsTable() {
-  const e = document.getElementById("teams-table-body");
-  if (!e) return;
-  const t = FDState.getTeams();
-  e.innerHTML = t
-    .map((e) => {
-      const t = FDState.getUser(e.leaderId),
-        n = FDState.getProject(e.activeProjectId),
-        a = n ? n.progress : 0,
-        s = e.memberIds.map((e) => avatarHtml(e, "xs")).join(""),
-        r = "active" === e.status ? "success" : "muted";
-      return `\n          <tr>\n            <td>\n              <div class="d-flex align-items-center gap-2">\n                <div class="fd-avatar fd-avatar-sm" style="background:var(--fd-grad-primary)">\n                  ${e.name.slice(0, 2).toUpperCase()}\n                </div>\n                <div>\n                  <div style="font-weight:600;color:var(--fd-text-primary)">${e.name}</div>\n                  <div class="text-muted" style="font-size:0.75rem">Code: <code>${e.inviteCode}</code></div>\n                </div>\n              </div>\n            </td>\n            <td>\n              <div class="d-flex align-items-center gap-2">\n                ${avatarHtml(e.leaderId, "sm")}\n                <span style="font-size:0.85rem">${t?.name || "Unassigned"}</span>\n              </div>\n            </td>\n            <td>\n              <div class="d-flex align-items-center gap-2">\n                <div class="fd-avatar-group">\n                  ${s || '<span class="text-muted" style="font-size:0.75rem">No members</span>'}\n                </div>\n                <span class="fd-badge fd-badge-muted">${e.memberIds.length}/${e.capacity}</span>\n              </div>\n            </td>\n            <td>\n              <div style="font-weight:500;font-size:0.875rem">\n                ${n ? n.title : '<span class="text-muted">None assigned</span>'}\n              </div>\n              <div class="text-muted" style="font-size:0.75rem">${n?.category || "—"}</div>\n            </td>\n            <td style="min-width:140px">\n              <div class="d-flex align-items-center justify-content-between mb-1" style="font-size:0.75rem">\n                <span>Progress</span>\n                <span style="font-weight:600">${a}%</span>\n              </div>\n              <div class="fd-progress">\n                <div class="fd-progress-bar" style="width:${a}%"></div>\n              </div>\n            </td>\n            <td>\n              <span class="fd-badge fd-badge-${r}">${e.status}</span>\n            </td>\n            <td class="text-end">\n              <a href="../admin/teams.html" class="btn-fd-icon" title="View Team Details">\n                <i class="bi bi-chevron-right"></i>\n              </a>\n            </td>\n          </tr>\n        `;
+  const container = document.getElementById("pending-queue-list");
+  if (!container) return;
+  const pending = FDState.getProjects((p) => p.proposalStatus === "pending");
+
+  if (!pending.length) {
+    container.innerHTML = `
+      <div class="fd-empty py-4">
+        <i class="bi bi-check-circle-fill text-success" style="font-size:2rem"></i>
+        <div class="fd-empty-title">Queue is Clean</div>
+        <div class="fd-empty-desc">No proposals waiting for teacher review.</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = pending
+    .map((proj, idx) => {
+      const leader = proj.leader || FDState.getUser(proj.leaderId);
+      const team = proj.team || FDState.getTeam(proj.teamId);
+      return `
+        <div class="p-3 mb-2 rounded border" style="background:var(--fd-bg-primary);transition:transform 0.2s">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+            <span class="fd-badge fd-badge-warning">Queue #${proj.queuePosition || idx + 1}</span>
+            <span class="text-muted" style="font-size:0.75rem">${formatDate(proj.submittedAt || proj.createdAt)}</span>
+          </div>
+          <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;color:var(--fd-text-primary)">${proj.title}</div>
+          <div class="d-flex align-items-center gap-2 mb-3" style="font-size:0.8rem;color:var(--fd-text-secondary)">
+            ${avatarHtml(proj.leaderId, "xs")}
+            <span>${leader?.name || "Unknown"} (${team?.name || "Unassigned Team"})</span>
+          </div>
+          <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+            <span class="fd-badge fd-badge-info">${proj.category || "General"}</span>
+            <a href="../admin/approvals.html" class="btn-fd-primary btn-sm py-1 px-3">
+              <i class="bi bi-pencil-square"></i> Review
+            </a>
+          </div>
+        </div>
+      `;
     })
     .join("");
 }
-function populateLeaderSelect() {
-  const e = document.getElementById("new-proj-leader");
-  if (!e) return;
-  const t = FDState.getUsers((e) => "leader" === e.role);
-  e.innerHTML = t
-    .map((e) => `<option value="${e.id}">${e.name} (${e.department})</option>`)
+
+function renderRecentActivity() {
+  const container = document.getElementById("recent-activity-list");
+  if (!container) return;
+  const logs = FDState.getActivityLog().slice(0, 5);
+
+  if (!logs.length) {
+    container.innerHTML = '<div class="text-muted text-center py-3">No recent activities</div>';
+    return;
+  }
+
+  container.innerHTML = logs
+    .map((log) => {
+      const actor = log.user || FDState.getUser(log.userId);
+      const icon = log.icon || "bi-activity";
+      const color = log.color || "primary";
+      return `
+        <div class="fd-activity-item py-2">
+          <div class="fd-activity-icon" style="background:var(--fd-${color}-light, rgba(99,102,241,0.12)); color:var(--fd-${color}, var(--fd-accent)); font-size:0.8rem">
+            <i class="bi ${icon}"></i>
+          </div>
+          <div class="fd-activity-content">
+            <div class="fd-activity-text">
+              <strong>${actor?.name || "User"}</strong> ${(log.action || "").replace(/_/g, " ")}
+              ${log.entityTitle ? `<span class="text-accent">"${truncate(log.entityTitle, 32)}"</span>` : ""}
+            </div>
+            <div class="fd-activity-time">${FDState.relativeTime(log.timestamp)}</div>
+          </div>
+        </div>
+      `;
+    })
     .join("");
 }
-function handleQuickCreateProject(e) {
-  e.preventDefault();
-  const t = document.getElementById("new-proj-title").value.trim(),
-    n = document.getElementById("new-proj-category").value,
-    a = document.getElementById("new-proj-leader").value,
-    s = document.getElementById("new-proj-desc").value.trim(),
-    r = document.getElementById("new-proj-tech").value,
-    d = document.getElementById("new-proj-due").value;
-  if (!t || !s)
-    return void FDToast.error(
-      "Validation Error",
-      "Title and Description are required.",
-    );
-  const i = FDState.getUser(a),
-    o = i?.teamId || ((FDState.getTeams()[0] && FDState.getTeams()[0].id) || 1),
-    l = r
-      ? r
-          .split(",")
-          .map((e) => e.trim())
-          .filter(Boolean)
-      : ["JavaScript", "HTML"],
-    c = {
-      id: "p" + Date.now(),
-      title: t,
-      description: s,
-      category: n,
-      status: "approved",
-      proposalStatus: "approved",
-      leaderId: a,
-      teamId: o,
-      teacherId: FDState.getCurrentUser().id,
-      technologies: l,
-      objectives: [
-        "Complete development deliverables",
-        "Submit code repository for review",
-      ],
-      startDate: new Date().toISOString().split("T")[0],
-      dueDate: d || "2025-02-28",
-      progress: 0,
-      approvedAt: new Date().toISOString(),
-      teacherFeedback:
-        "Created and pre-approved by Course Instructor Dr. Mitchell.",
-      deliverables: [],
-      milestones: [
-        { title: "Project Kickoff", dueDate: "2024-11-15", done: !1 },
-        { title: "Alpha Release", dueDate: "2024-12-15", done: !1 },
-        { title: "Final Submission", dueDate: d || "2025-02-28", done: !1 },
-      ],
-    };
-  (FDState.addProject(c),
-    FDState.addActivityLog(
-      FDState.getCurrentUser().id,
-      "created_project",
-      "project",
-      c.id,
-      c.title,
-      "bi-folder-plus",
-      "success",
-    ),
-    FDModal.close("modal-create-project"),
-    FDToast.success("Project Created", `"${t}" has been successfully created.`),
-    e.target.reset(),
-    renderDashboardStats(),
-    renderCharts(),
-    renderTeamsTable(),
-    renderRecentActivity());
+
+function renderTeamsTable() {
+  const tbody = document.getElementById("teams-table-body");
+  if (!tbody) return;
+  const teams = FDState.getTeams();
+
+  if (!teams.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="text-center text-muted py-4">No teams created yet.</td>
+      </tr>`;
+    return;
+  }
+
+  tbody.innerHTML = teams
+    .map((team) => {
+      const leader = team.leader || FDState.getUser(team.leaderId);
+      const project = FDState.getProject(team.activeProjectId);
+      const progress = project ? project.progress || 0 : 0;
+      const memberIds = team.memberIds || (team.members ? team.members.map((m) => m.id) : []);
+      const avatars = memberIds.map((id) => avatarHtml(id, "xs")).join("");
+      const badgeColor = team.status === "active" ? "success" : "muted";
+      return `
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="fd-avatar fd-avatar-sm" style="background:var(--fd-grad-primary)">
+                ${(team.name || "TM").slice(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <div style="font-weight:600;color:var(--fd-text-primary)">${team.name}</div>
+                <div class="text-muted" style="font-size:0.75rem">Code: <code>${team.inviteCode || "—"}</code></div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              ${avatarHtml(team.leaderId, "sm")}
+              <span style="font-size:0.85rem">${leader?.name || "Unassigned"}</span>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="fd-avatar-group">
+                ${avatars || '<span class="text-muted" style="font-size:0.75rem">No members</span>'}
+              </div>
+              <span class="fd-badge fd-badge-muted">${memberIds.length}/${team.capacity || 5}</span>
+            </div>
+          </td>
+          <td>
+            <div style="font-weight:500;font-size:0.875rem">
+              ${project ? project.title : '<span class="text-muted">None assigned</span>'}
+            </div>
+            <div class="text-muted" style="font-size:0.75rem">${project?.category || "—"}</div>
+          </td>
+          <td style="min-width:140px">
+            <div class="d-flex align-items-center justify-content-between mb-1" style="font-size:0.75rem">
+              <span>Progress</span>
+              <span style="font-weight:600">${progress}%</span>
+            </div>
+            <div class="fd-progress">
+              <div class="fd-progress-bar" style="width:${progress}%"></div>
+            </div>
+          </td>
+          <td>
+            <span class="fd-badge fd-badge-${badgeColor}">${team.status || "active"}</span>
+          </td>
+          <td class="text-end">
+            <a href="../admin/teams.html" class="btn-fd-icon" title="View Team Details">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
 }
+
+function populateLeaderSelect() {
+  const select = document.getElementById("new-proj-leader");
+  if (!select) return;
+  const leaders = FDState.getUsers((u) => u.role === "leader");
+  if (!leaders.length) {
+    select.innerHTML = '<option value="">No team leaders available</option>';
+    return;
+  }
+  select.innerHTML = leaders
+    .map((u) => `<option value="${u.id}">${u.name} (${u.department || "CS"})</option>`)
+    .join("");
+}
+
+async function handleQuickCreateProject(event) {
+  event.preventDefault();
+  const title = document.getElementById("new-proj-title").value.trim();
+  const category = document.getElementById("new-proj-category").value;
+  const leaderId = document.getElementById("new-proj-leader").value;
+  const description = document.getElementById("new-proj-desc").value.trim();
+  const techRaw = document.getElementById("new-proj-tech").value;
+  const dueDate = document.getElementById("new-proj-due").value;
+
+  if (!title || !description) {
+    FDToast.error("Validation Error", "Title and Description are required.");
+    return;
+  }
+
+  const leader = leaderId ? FDState.getUser(leaderId) : null;
+  const teamId = leader?.teamId || null;
+  const technologies = techRaw
+    ? techRaw.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
+
+  try {
+    const created = await FDState.addProject({
+      title,
+      description,
+      category,
+      leader_id: leaderId || null,
+      team_id: teamId,
+      technologies,
+      dueDate: dueDate || null,
+    });
+    await FDState.syncFromBackend();
+    FDModal.close("modal-create-project");
+    FDToast.success("Project Created", `"${created?.title || title}" has been successfully created.`);
+    event.target.reset();
+    renderAllDashboard();
+  } catch (err) {
+    FDToast.error("Creation Failed", err.message || "Could not create project.");
+  }
+}
+
 function exportOverviewCSV() {
-  const e = FDState.getProjects().map((e) => [
-    e.id,
-    e.title,
-    e.category,
-    e.proposalStatus,
-    e.progress || 0,
-    FDState.userName(e.leaderId),
-    e.dueDate || "N/A",
+  const rows = FDState.getProjects().map((p) => [
+    p.id,
+    p.title,
+    p.category,
+    p.proposalStatus,
+    p.progress || 0,
+    p.leader?.name || FDState.userName(p.leaderId),
+    p.dueDate || "N/A",
   ]);
   exportToCSV(
-    [
-      "Project ID",
-      "Title",
-      "Category",
-      "Proposal Status",
-      "Progress (%)",
-      "Leader",
-      "Due Date",
-    ],
-    e,
+    ["Project ID", "Title", "Category", "Proposal Status", "Progress (%)", "Leader", "Due Date"],
+    rows,
     "flowdesk-projects-overview.csv",
   );
 }
-document.addEventListener("DOMContentLoaded", () => {
-  (renderDashboardStats(),
-    renderCharts(),
-    renderPendingQueue(),
-    renderRecentActivity(),
-    renderTeamsTable(),
-    populateLeaderSelect());
-});
+
+function renderAllDashboard() {
+  renderDashboardStats();
+  renderCharts();
+  renderPendingQueue();
+  renderRecentActivity();
+  renderTeamsTable();
+  populateLeaderSelect();
+}
+
+document.addEventListener("DOMContentLoaded", renderAllDashboard);
+document.addEventListener("fd:synced", renderAllDashboard);

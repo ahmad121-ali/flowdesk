@@ -95,10 +95,13 @@ function exportReport(t) {
       "flowdesk-teams-report.csv",
     );
   }
-  FDToast.success("Report Exported", "CSV file downloaded successfully.");
 }
-document.addEventListener("DOMContentLoaded", () => {
+function renderReportsSummary() {
   const t = FDState.getStats();
-  document.getElementById("report-summary").innerHTML =
+  const container = document.getElementById("report-summary");
+  if (!container) return;
+  container.innerHTML =
     `\n    <div class="col-6"><div class="fd-stat-card p-3"><div class="fd-stat-value">${t.totalProjects}</div><div class="fd-stat-label">Total Projects</div></div></div>\n    <div class="col-6"><div class="fd-stat-card success p-3"><div class="fd-stat-value text-success-fd">${t.approved}</div><div class="fd-stat-label">Approved</div></div></div>\n    <div class="col-6"><div class="fd-stat-card p-3"><div class="fd-stat-value">${t.totalTasks}</div><div class="fd-stat-label">Total Tasks</div></div></div>\n    <div class="col-6"><div class="fd-stat-card danger p-3"><div class="fd-stat-value text-danger-fd">${t.overdueTasks}</div><div class="fd-stat-label">Overdue Tasks</div></div></div>\n    <div class="col-6"><div class="fd-stat-card p-3"><div class="fd-stat-value">${t.totalUsers}</div><div class="fd-stat-label">Total Users</div></div></div>\n    <div class="col-6"><div class="fd-stat-card success p-3"><div class="fd-stat-value text-success-fd">${t.doneTasks}</div><div class="fd-stat-label">Completed Tasks</div></div></div>\n  `;
-});
+}
+document.addEventListener("DOMContentLoaded", renderReportsSummary);
+document.addEventListener("fd:synced", renderReportsSummary);

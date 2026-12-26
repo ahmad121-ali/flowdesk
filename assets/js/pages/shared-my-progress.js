@@ -1,6 +1,6 @@
-document.addEventListener("DOMContentLoaded", () => {
+function renderMyProgress() {
   const t = FDState.getCurrentUser(),
-    s = FDState.getTasks((s) => s.assigneeId === t.id),
+    s = FDState.getTasks((s) => String(s.assigneeId) === String(t.id)),
     e = s.filter((t) => "done" === t.status).length,
     i = s.filter((t) => "in-progress" === t.status).length,
     a = s.filter((t) => "todo" === t.status).length,
@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `\n      <div class="mb-3">\n        <div class="d-flex justify-content-between mb-1" style="font-size:0.85rem">\n          <span style="font-weight:600;color:var(--fd-text-primary)">${t.label}</span>\n          <span class="text-muted">${t.count} tasks (${Math.round((t.count / o) * 100)}%)</span>\n        </div>\n        <div class="fd-progress">\n          <div class="fd-progress-bar" style="width:${Math.round((t.count / o) * 100)}%;background:${t.color}"></div>\n        </div>\n      </div>\n    `,
     )
     .join("");
-  const v = FDState.getActivityLog((s) => s.userId === t.id).slice(0, 10),
+  const v = FDState.getActivityLog((s) => String(s.userId) === String(t.id)).slice(0, 10),
     r = document.getElementById("my-activity-log");
   0 === v.length
     ? (r.innerHTML =
@@ -36,4 +36,6 @@ document.addEventListener("DOMContentLoaded", () => {
             `\n        <div class="fd-activity-item py-2 border-bottom">\n          <div class="fd-activity-icon" style="background:var(--fd-accent-light);color:var(--fd-accent)">\n            <i class="bi ${t.icon || "bi-activity"}"></i>\n          </div>\n          <div class="fd-activity-content">\n            <div class="fd-activity-text" style="font-size:0.8rem">${t.action.replace(/_/g, " ")}: <strong>${t.entityTitle || ""}</strong></div>\n            <div class="fd-activity-time">${FDState.relativeTime(t.timestamp)}</div>\n          </div>\n        </div>`,
         )
         .join(""));
-});
+}
+document.addEventListener("DOMContentLoaded", renderMyProgress);
+document.addEventListener("fd:synced", renderMyProgress);

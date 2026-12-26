@@ -129,19 +129,12 @@
                   ><i class="bi bi-graph-up"></i> My Progress</a
                 >
                 <div class="fd-dropdown-divider"></div>
-                <div class="fd-dropdown-item" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
-                <div class="fd-dropdown-divider"></div>
-                <a class="fd-dropdown-item danger" href="../login.html"
-                  ><i class="bi bi-box-arrow-right"></i> Sign Out</a
-                >
+                <div class="fd-dropdown-item text-danger" onclick="handleLogout()" style="cursor: pointer;"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</div>
               </div>
             </div>
           </div>
         </header>
         <div class="fd-page">
-          
-            <span class="fd-badge fd-badge-muted no-dot">Live Demo</span>
-          </div>
           <div
             class="card mb-4"
             style="
@@ -179,11 +172,12 @@
                     <div class="d-flex align-items-center gap-2 mb-1">
                       <h2
                         class="mb-0 fw-bold"
+                        id="team-header-name"
                         style="font-size: 1.5rem; color: var(--fd-text-primary)"
                       >
-                        Alpha Squad
+                        My Team
                       </h2>
-                      <span class="fd-badge fd-badge-success">Active Team</span>
+                      <span class="fd-badge fd-badge-success" id="team-header-status">Active Team</span>
                     </div>
                     <div
                       style="
@@ -192,8 +186,8 @@
                       "
                     >
                       Project:
-                      <strong style="color: var(--fd-text-primary)"
-                        >FlowDesk Web Application</strong
+                      <strong id="team-header-project" style="color: var(--fd-text-primary)"
+                        >Not assigned</strong
                       >
                       · Leader:
                       <strong style="color: var(--fd-text-primary)"
@@ -222,18 +216,20 @@
                       Invite Code:
                     </div>
                     <code
+                      id="team-header-invite-code"
                       class="fw-bold"
                       style="
                         font-size: 0.95rem;
                         color: var(--fd-accent);
                         letter-spacing: 0.05em;
                       "
-                      >ALPHA-7X9K</code
+                      >—</code
                     >
                     <button
+                      id="btn-copy-team-code"
                       class="btn-fd-icon"
                       style="width: 28px; height: 28px; font-size: 0.8rem"
-                      onclick="copyInviteCode('ALPHA-7X9K')"
+                      onclick="copyInviteCode(document.getElementById('team-header-invite-code').textContent)"
                       title="Copy invite code"
                     >
                       <i class="bi bi-clipboard"></i>
@@ -348,7 +344,7 @@
                   style="color: var(--fd-accent); font-size: 1.1rem"
                 ></i>
                 <h6 class="mb-0 fw-bold" style="color: var(--fd-text-primary)">
-                  Alpha Squad Activity History (Last 10 Events)
+                  Team Activity History (Last 10 Events)
                 </h6>
               </div>
               <a
@@ -443,12 +439,13 @@
                   type="button"
                   class="btn-fd-ghost"
                   style="padding: 0.1rem 0.5rem; font-size: 0.75rem"
-                  onclick="copyInviteCode('ALPHA-7X9K')"
+                  onclick="copyInviteCode(document.getElementById('modal-invite-code-display').textContent)"
                 >
                   <i class="bi bi-clipboard"></i> Copy
                 </button>
               </div>
               <div
+                id="modal-invite-code-display"
                 style="
                   font-size: 1.2rem;
                   font-weight: 800;
@@ -456,7 +453,7 @@
                   color: var(--fd-accent);
                 "
               >
-                ALPHA-7X9K
+                —
               </div>
               <div
                 style="
@@ -472,17 +469,16 @@
             <div
               class="p-2 px-3"
               style="
-                background: var(--fd-warning-light);
-                border: 1px solid var(--fd-warning);
+                background: var(--fd-accent-light);
+                border: 1px solid var(--fd-accent);
                 border-radius: var(--fd-radius);
                 font-size: 0.75rem;
-                color: #92400e;
+                color: var(--fd-accent);
               "
             >
               <i class="bi bi-info-circle-fill me-1"></i>
-              <strong>Demo notice:</strong> Invitation codes are shown for
-              demonstration. Backend validation and email dispatch required in
-              production.
+              Invitations are saved on the server and linked directly to your
+              team's invite code.
             </div>
           </div>
           <div class="fd-modal-footer">
@@ -532,13 +528,7 @@
                 >Destination Team
                 <span style="color: var(--fd-error)">*</span></label
               >
-              <select class="fd-select" id="transfer-target-team" required>
-                <option value="t2">
-                  Beta Builders (t2) — Lead: Jordan Kim
-                </option>
-                <option value="t3">Gamma Force (t3) — Lead: Morgan Chen</option>
-                <option value="t4">Delta Dev (t4) — Unassigned</option>
-              </select>
+              <select class="fd-select" id="transfer-target-team" required></select>
             </div>
             <div class="mb-3">
               <label class="fd-label">Reason for Reassignment</label>
@@ -559,8 +549,8 @@
                 color: var(--fd-accent);
               "
             >
-              <i class="bi bi-info-circle-fill me-1"></i> Transfer requests
-              require approval from Course Instructor (<span data-fd-user-name>Faculty Supervisor</span>).
+              <i class="bi bi-info-circle-fill me-1"></i> Transferring moves
+              the member immediately if the destination team has open capacity.
             </div>
           </div>
           <div class="fd-modal-footer">

@@ -176,6 +176,9 @@ const FDApi = (() => {
       create: (data) => http.post('/teams', data),
       update: (id, data) => http.put(`/teams/${id}`, data),
       delete: (id) => http.delete(`/teams/${id}`),
+      addMember: (id, data) => http.post(`/teams/${id}/members`, data),
+      removeMember: (teamId, userId) => http.delete(`/teams/${teamId}/members/${userId}`),
+      transferMember: (teamId, data) => http.post(`/teams/${teamId}/transfer`, data),
     },
 
     // Users
@@ -206,6 +209,7 @@ const FDApi = (() => {
       getAll: () => http.get('/notifications'),
       markAsRead: (id) => http.patch(`/notifications/${id}/read`),
       markAllAsRead: () => http.post('/notifications/mark-all-read'),
+      sendReminder: (data) => http.post('/notifications/remind', data),
     },
 
     // Messages
@@ -220,6 +224,52 @@ const FDApi = (() => {
     },
     audit: {
       getAll: (params) => http.get('/audit-logs', params),
+    },
+
+    // Profile
+    profile: {
+      get: () => http.get('/profile'),
+      update: (data) => http.put('/profile', data),
+      updatePassword: (data) => http.put('/password', data),
+      updatePreferences: (data) => http.put('/preferences', data),
+      joinTeam: (inviteCode) => http.post('/teams/join', { invite_code: inviteCode }),
+    },
+
+    // Analytics
+    analytics: {
+      getAll: (params) => http.get('/analytics', params),
+    },
+
+    // Invitations
+    invitations: {
+      getAll: () => http.get('/invitations'),
+      create: (data) => http.post('/invitations', data),
+      resend: (id) => http.post(`/invitations/${id}/resend`),
+      delete: (id) => http.delete(`/invitations/${id}`),
+    },
+
+    // Workspace (Code Editor)
+    workspace: {
+      getFiles: (params) => http.get('/workspace', params),
+      save: (data) => http.post('/workspace', data),
+      reset: () => http.delete('/workspace'),
+    },
+
+    // Project Topics (Catalog)
+    topics: {
+      getAll: () => http.get('/project-topics'),
+      adopt: (id) => http.post(`/project-topics/${id}/adopt`),
+    },
+
+    // Support Tickets
+    support: {
+      getAll: () => http.get('/support-tickets'),
+      create: (data) => http.post('/support-tickets', data),
+    },
+
+    // Public endpoints
+    public: {
+      overview: () => http.get('/public/overview'),
     },
   };
 })();
